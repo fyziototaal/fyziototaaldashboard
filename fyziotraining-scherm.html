@@ -1,10 +1,10 @@
-<!-- APP_VERSION: 2026-11-30.12 -->
+<!-- APP_VERSION: 2026-11-30.13 -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
 <script>
   // Automatische versiecheck: laadt altijd de nieuwste versie (zonder Ctrl+Shift+R)
-  const APP_VERSION = "2026-11-30.12";
+  const APP_VERSION = "2026-11-30.13";
   (function () {
     try {
       fetch(location.pathname, { cache: "no-store" })
@@ -398,6 +398,15 @@ async function persistWeek(n, w) {
     if (!r.ok) throw new Error(r.status);
     return true;
   } catch (e) { toast("⚠️ Opslaan in Supabase mislukt, wel op dit apparaat bewaard"); return false; }
+}
+
+// Een eerder opgeslagen kersttraining onder week 51 hoort bij de zwevende kerstweek
+async function migreerKerst() {
+  const w = overrides[51];
+  if (w && /kerst/i.test((w.title || "") + " " + (w.body || "")) && !overrides[KERST]) {
+    await persistWeek(KERST, w);
+    await persistWeek(51, null);
+  }
 }
 
 /* ---------------- Weeknummers & datums ---------------- */
@@ -1004,12 +1013,14 @@ async function init() {
   $("heroLogo").src = LOGO.src;
   $("optDates").checked = !!opts.dates;
   overrides = loadLocal();
+  await migreerKerst();
   try {
     await Promise.all([400, 500, 600, 700, 800].map(w => document.fonts.load(`${w} 40px Poppins`)).concat([document.fonts.load('40px Anton'), LOGO.decode ? LOGO.decode().catch(() => {}) : Promise.resolve()]));
     await document.fonts.ready;
   } catch (e) {}
   refresh();
   remoteOK = await loadRemote();
+  if (remoteOK) await migreerKerst();
   $("storageInfo").innerHTML = remoteOK
     ? "☁️ Aanpassingen worden <b>gedeeld</b> opgeslagen: iedereen ziet dezelfde inhoud."
     : (SUPABASE_KEY ? "⚠️ Gedeelde opslag niet bereikbaar. Aanpassingen worden nu alleen op dit apparaat bewaard."
