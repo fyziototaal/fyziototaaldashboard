@@ -1,10 +1,10 @@
-<!-- APP_VERSION: 2026-11-30.6 -->
+<!-- APP_VERSION: 2026-11-30.8 -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
 <script>
   // Automatische versiecheck: laadt altijd de nieuwste versie (zonder Ctrl+Shift+R)
-  const APP_VERSION = "2026-11-30.6";
+  const APP_VERSION = "2026-11-30.8";
   (function () {
     try {
       fetch(location.pathname, { cache: "no-store" })
@@ -259,7 +259,7 @@
    INSTELLINGEN
    Gedeeld opslaan (zodat aanpassingen op elk apparaat zichtbaar zijn)
    gaat via Supabase. Plak hieronder de anon key van ons Supabase-project
-   (dezelfde als in de andere tools). Zonder key worden aanpassingen
+   (publishable key). Zonder key worden aanpassingen
    alleen op dit apparaat bewaard.
 
    Eenmalig in Supabase > SQL editor uitvoeren:
@@ -272,7 +272,7 @@
        for all using (true) with check (true);
    ============================================================ */
 const SUPABASE_URL = "https://szunargvsmtzbbnmnghc.supabase.co";
-const SUPABASE_KEY = "";
+const SUPABASE_KEY = "sb_publishable_EiIt1zJuqgjj-2FJ4mXTlg__kmUrPu5";
 const TABLE = "fyziotraining_weken";
 const LS_KEY = "fyziotraining_weken_v1";
 const LS_OPT = "fyziotraining_opties_v1";
@@ -335,7 +335,10 @@ function hasContent(n) { const w = getWeek(n); return !!(w && w.sections.length)
 function loadLocal() { try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (e) { return {}; } }
 function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(overrides)); } catch (e) {} }
 function sbHeaders(extra) {
-  return Object.assign({ apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" }, extra || {});
+  // Nieuwe sleutels (sb_publishable_…) alleen in de apikey-header; oude anon-sleutels (JWT) ook als Bearer
+  const h = { apikey: SUPABASE_KEY, "Content-Type": "application/json" };
+  if (!SUPABASE_KEY.startsWith("sb_")) h.Authorization = "Bearer " + SUPABASE_KEY;
+  return Object.assign(h, extra || {});
 }
 async function loadRemote() {
   if (!SUPABASE_KEY) return false;
@@ -343,8 +346,18 @@ async function loadRemote() {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?select=*`, { headers: sbHeaders(), cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
     const rows = await r.json();
+    const lokaal = loadLocal();
     overrides = {};
     for (const row of rows) overrides[row.week] = { title: row.titel || "", focus: row.focus || "", tip: row.tip || "", body: row.inhoud || "" };
+    // aanpassingen die eerder alleen op dit apparaat stonden, alsnog delen
+    for (const n of Object.keys(lokaal)) {
+      if (!overrides[n] && !localStorage.getItem(LS_KEY + "_gedeeld")) {
+        overrides[n] = lokaal[n];
+        await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}`, { method: "POST", headers: sbHeaders({ Prefer: "resolution=merge-duplicates,return=minimal" }),
+          body: JSON.stringify({ week: +n, titel: lokaal[n].title, focus: lokaal[n].focus, tip: lokaal[n].tip, inhoud: lokaal[n].body, updated_at: new Date().toISOString() }) });
+      }
+    }
+    localStorage.setItem(LS_KEY + "_gedeeld", "1");
     saveLocal();
     return true;
   } catch (e) { console.warn("Supabase niet bereikbaar", e); return false; }
@@ -434,7 +447,7 @@ function wrap(ctx, text, maxW, firstW) {
 }
 function splitLead(text) {
   const m = String(text).match(/^((?:Min\s*\d+:|P\d:|\d+(?:[.,/–-]\d+)*(?:\s*(?:sec(?:onden)?|min(?:uut|uten)?|kg|m|×|x|hh)\b\.?)?))\s+(.+)$/i);
-  if (!m || /^(KB|kb)/.test(m[2])) return null;
+  if (!m) return null;
   return { lead: m[1].trim(), rest: m[2] };
 }
 
@@ -625,15 +638,13 @@ function drawItems(ctx, x, cy, m, from, to, perGap) {
   for (let i = from; i < to; i++) {
     const it = m.items[i];
     const base = cy + m.f * 0.98;
+    ctx.font = hfont(Math.round(m.f * 1.02)); ctx.fillStyle = chalk(0.42);
+    ctx.fillText(String(i + 1).padStart(2, "0"), x, base + m.f * 0.03);
     if (it.sl) {
-      ctx.fillStyle = chalk(0.45);
-      ctx.beginPath(); ctx.arc(x + m.badge * 0.35, cy + m.lh * 0.52, m.f * 0.13, 0, Math.PI * 2); ctx.fill();
       ctx.font = font(700, m.f); ctx.fillStyle = C.wit; ctx.fillText(it.sl.lead, x + m.textX, base);
-      ctx.font = font(500, m.f); ctx.fillStyle = chalk(0.88);
+      ctx.font = font(500, m.f); ctx.fillStyle = chalk(0.92);
       it.lines.forEach((l, li) => ctx.fillText(l, x + m.textX + (li === 0 ? it.leadW : 0), base + li * m.lh));
     } else {
-      ctx.font = hfont(Math.round(m.f * 1.02)); ctx.fillStyle = chalk(0.42);
-      ctx.fillText(String(i + 1).padStart(2, "0"), x, base + m.f * 0.03);
       ctx.font = font(500, m.f); ctx.fillStyle = chalk(0.92);
       it.lines.forEach((l, li) => ctx.fillText(l, x + m.textX, base + li * m.lh));
     }
