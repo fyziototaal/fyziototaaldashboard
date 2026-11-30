@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl">
-<!-- APP_VERSION: 2026-10-13.1 (ophogen bij elke update — hier én in de constante hieronder) -->
+<!-- APP_VERSION: 2026-11-30.1 (ophogen bij elke update — hier én in de constante hieronder) -->
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -19,7 +19,7 @@
 // versie beschikbaar is. Na die ene herlaad komen de versies
 // overeen en gebeurt er niets meer — geen oneindige lus.
 (function () {
-  var APP_VERSION = "2026-10-13.1";
+  var APP_VERSION = "2026-11-30.1";
   try {
     fetch(location.pathname + "?_fresh=" + Date.now(), { cache: "no-store" })
       .then(function (res) { return res.text(); })
@@ -38,6 +38,8 @@
   html, body { max-width: 100vw; overflow-x: hidden; }
   * { min-width: 0; }
   body { font-family: 'Poppins', 'Segoe UI', sans-serif; }
+  /* Op telefoons zoomt iOS in op velden kleiner dan 16px; dit voorkomt dat. */
+  @media (max-width: 640px) { input, select, textarea { font-size: 16px !important; } }
 </style>
 <title>Fyzio Totaal · Verlof &amp; uren</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -107,7 +109,24 @@ if (!window.storage) {
 "use strict";
 var STORAGE_KEY = "fyzio-verlof-v1";
 // Moet gelijk blijven aan de APP_VERSION in de <script> bovenaan de <head>.
-var APP_VERSION_DISPLAY = "2026-10-13.1";
+var APP_VERSION_DISPLAY = "2026-11-30.1";
+
+// ------------------------------------------------------------
+// Ingelogd blijven op dit apparaat (tot je zelf uitlogt).
+// Alleen het id van de medewerker wordt lokaal onthouden, nooit de
+// pincode. Werkt per apparaat/browser; zonder opslag (bijv. privévenster)
+// werkt de app gewoon, je moet dan alleen opnieuw inloggen.
+// ------------------------------------------------------------
+var LOGIN_KEY = "fyzio-verlof-login-v1";
+function rememberedUserId() {
+  try { return window.localStorage.getItem(LOGIN_KEY); } catch (e) { return null; }
+}
+function rememberUserId(id) {
+  try { window.localStorage.setItem(LOGIN_KEY, id); } catch (e) { /* geen opslag beschikbaar */ }
+}
+function forgetUserId() {
+  try { window.localStorage.removeItem(LOGIN_KEY); } catch (e) { /* geen opslag beschikbaar */ }
+}
 var h = React.createElement;
 var useState = React.useState, useEffect = React.useEffect, useCallback = React.useCallback, useMemo = React.useMemo, useRef = React.useRef;
 
@@ -1601,7 +1620,16 @@ function App() {
   var load = useCallback(function () {
     setLoading(true);
     window.storage.get(STORAGE_KEY, true)
-      .then(function (res) { setData(JSON.parse(res.value)); })
+      .then(function (res) {
+        var parsed = JSON.parse(res.value);
+        setData(parsed);
+        // Eerder ingelogd op dit apparaat? Dan meteen doorgaan zonder loginscherm.
+        var savedId = rememberedUserId();
+        if (savedId) {
+          var saved = (parsed.employees || []).find(function (e) { return e.id === savedId; });
+          if (saved) setUser(saved); else forgetUserId();
+        }
+      })
       .catch(function () {
         var fresh = seedData();
         setData(fresh);
@@ -1635,7 +1663,7 @@ function App() {
   useEffect(function () {
     if (user && data) {
       var fresh = data.employees.find(function (e) { return e.id === user.id; });
-      if (fresh) { if (fresh !== user) setUser(fresh); } else setUser(null);
+      if (fresh) { if (fresh !== user) setUser(fresh); } else { forgetUserId(); setUser(null); }
     }
   }, [data]);
 
@@ -1659,7 +1687,7 @@ function App() {
             h("span", { className: "flex h-7 w-7 items-center justify-center rounded-full bg-[#00B6E8] text-xs font-bold text-[#4a0f42]" }, user.name.slice(0, 1)),
             user.name
           ),
-          h("button", { className: "rounded-xl border border-[#82176D] px-3 py-1.5 text-sm font-medium text-[#f3e3ef] transition hover:bg-[#82176D] hover:text-white", onClick: function () { setUser(null); setTab("overzicht"); } }, "Uitloggen")
+          h("button", { className: "rounded-xl border border-[#82176D] px-3 py-1.5 text-sm font-medium text-[#f3e3ef] transition hover:bg-[#82176D] hover:text-white", onClick: function () { forgetUserId(); setUser(null); setTab("overzicht"); } }, "Uitloggen")
         )
       ),
       h("span", { className: "absolute inset-x-0 bottom-0 h-1 bg-[#00B6E8]" })
@@ -1680,7 +1708,7 @@ function App() {
             user.isAdmin && tab === "kalender" && h(Kalender, { data: data, persist: persist }),
             user.isAdmin && tab === "team" && h(Team, { data: data, persist: persist })
           )
-        : h(LoginScreen, { employees: data.employees, onLogin: setUser })
+        : h(LoginScreen, { employees: data.employees, onLogin: function (emp) { rememberUserId(emp.id); setUser(emp); } })
     ),
     h("footer", { className: "bg-[#4a0f42] py-4" },
       h("p", { className: "text-center text-xs tracking-wide text-white/50" }, h("strong", { className: "text-white/85" }, "Fyzio Totaal"), " · Verlof & uren · v" + APP_VERSION_DISPLAY + " · gegevens worden gedeeld opgeslagen voor het hele team")
