@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: 2026-12-01.1 -->
+<!-- APP_VERSION: 2026-12-01.2 -->
 <html lang="nl">
 <head>
   <meta charset="UTF-8" />
@@ -9,7 +9,7 @@
 
   <!-- Versiecheck: altijd als EERSTE script. Verhoog APP_VERSION hier én in de comment bovenaan bij elke wijziging. -->
   <script>
-    var APP_VERSION = "2026-12-01.1";
+    var APP_VERSION = "2026-12-01.2";
     (function () {
       try {
         var params = new URLSearchParams(location.search);
@@ -167,7 +167,7 @@
           "anthropic-version": "2023-06-01",
           "anthropic-dangerous-direct-browser-access": "true",
         },
-        body: JSON.stringify({ model: MODEL, max_tokens: 1000, temperature: 0, system: system, messages: messages }),
+        body: JSON.stringify({ model: MODEL, max_tokens: 1000, system: system, messages: messages }),
       });
       if (!res.ok) {
         const errText = await res.text();
