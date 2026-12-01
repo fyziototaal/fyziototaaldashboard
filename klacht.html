@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: 2026-09-23.1 -->
+<!-- APP_VERSION: 2026-12-01.1 -->
 <html lang="nl">
 <head>
   <meta charset="UTF-8" />
@@ -9,7 +9,7 @@
 
   <!-- Versiecheck: altijd als EERSTE script. Verhoog APP_VERSION hier én in de comment bovenaan bij elke wijziging. -->
   <script>
-    var APP_VERSION = "2026-09-23.1";
+    var APP_VERSION = "2026-12-01.1";
     (function () {
       try {
         var params = new URLSearchParams(location.search);
@@ -76,6 +76,9 @@
   <div id="root"></div>
   <script type="text/babel">
     const { useState, useRef } = React;
+
+    // AI-model: bij uitfasering alleen deze regel aanpassen (en APP_VERSION verhogen)
+    const MODEL = "claude-sonnet-5-5";
 
     const PAARS = "#82176D";
     const PAARS_DONKER = "#4a0f42";
@@ -164,7 +167,7 @@
           "anthropic-version": "2023-06-01",
           "anthropic-dangerous-direct-browser-access": "true",
         },
-        body: JSON.stringify({ model: "claude-sonnet-4-5", max_tokens: 1000, temperature: 0, system: system, messages: messages }),
+        body: JSON.stringify({ model: MODEL, max_tokens: 1000, temperature: 0, system: system, messages: messages }),
       });
       if (!res.ok) {
         const errText = await res.text();
@@ -303,7 +306,7 @@
           setExtras({ behandelplan: null, patientbrief: null });
           setPatientbriefEdit("");
           setStep(2); scrollTo(step3Ref);
-        } catch(e) { alert("Er is een fout opgetreden. Probeer opnieuw."); }
+        } catch(e) { alert("Er is een fout opgetreden: " + e.message); }
         setLoading(false);
       };
 
@@ -317,7 +320,7 @@
           const text = await callClaude([{ role: "user", content: content }], system);
           setExtras(function(e) { return Object.assign({}, e, { [type]: text }); });
           if (type === "patientbrief") setPatientbriefEdit(text);
-        } catch(e) { alert("Er is een fout opgetreden."); }
+        } catch(e) { alert("Er is een fout opgetreden: " + e.message); }
         setExtraLoading(function(e) { return Object.assign({}, e, { [type]: false }); });
       };
 
@@ -379,7 +382,7 @@
                         <div style={{
                           width: 28, height: 28, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
                           fontSize: 12, fontWeight: 600, flexShrink: 0,
-                          background: i < step ? GRADIENT : i === step ? "#fff" : "#fff",
+                          background: i < step ? GRADIENT : "#fff",
                           color: i < step ? "#fff" : i === step ? PAARS : "#9ca3af",
                           border: i === step ? "2px solid " + PAARS : i < step ? "none" : "2px solid " + RAND,
                           boxShadow: i === step ? "0 0 0 4px rgba(130,23,109,0.15)" : "none",
