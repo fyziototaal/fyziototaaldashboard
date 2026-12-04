@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: 2026-11-27.3 -->
+<!-- APP_VERSION: 2026-12-04.1 -->
 <!-- Versienummer ophogen bij elke update: hierboven én in de constante APP_VERSION hieronder -->
 <html lang="nl">
 <head>
@@ -11,7 +11,7 @@
   // ─── AUTO-VERSIECONTROLE ─────────────────────────────────────────
   // Checkt bij elke page load of er een nieuwere versie live staat.
   // Zo niet consequent verhogen bij elke aanpassing: fetch faalt stil.
-  const APP_VERSION = "2026-11-27.3";
+  const APP_VERSION = "2026-12-04.1";
   (function(){
     try{
       if(location.search.indexOf("_v=")!==-1)return; // net al herladen, geen loop
@@ -27,6 +27,43 @@
     }catch(e){}
   })();
 </script>
+
+  <!--
+    DASHBOARD-INLOG — niet verwijderen.
+    Alleen collega's met een actief dashboard-account kunnen deze tool openen.
+    Niet ingelogd, account verwijderd of pincode gereset? Dan word je
+    doorgestuurd naar de inlog op het dashboard (index.html) en daarna
+    automatisch teruggebracht naar deze tool.
+  -->
+  <script>
+    (function () {
+      var LOGIN_KEY = "fyzio-dashboard-login-v1";
+      var login = null;
+      try { login = JSON.parse(localStorage.getItem(LOGIN_KEY) || "null"); } catch (e) {}
+      function naarInlog() {
+        document.documentElement.style.visibility = "hidden";
+        try { sessionStorage.setItem("fyzio-dashboard-terug", location.pathname + location.hash); } catch (e) {}
+        location.replace("index.html");
+      }
+      if (!login || !login.id) { naarInlog(); return; }
+      var KEY = "sb_publishable_EiIt1zJuqgjj-2FJ4mXTlg__kmUrPu5";
+      fetch("https://szunargvsmtzbbnmnghc.supabase.co/rest/v1/storage?key=eq.fyzio_dashboard_accounts_v1&select=value",
+            { headers: { apikey: KEY, Authorization: "Bearer " + KEY }, cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rows) {
+          if (!rows || !rows.length) return;
+          var lijst = rows[0].value;
+          if (typeof lijst === "string") lijst = JSON.parse(lijst);
+          var acc = (lijst || []).find(function (a) { return a.id === login.id; });
+          if (!acc || (acc.session || 1) !== (login.session || 1)) {
+            try { localStorage.removeItem(LOGIN_KEY); } catch (e) {}
+            naarInlog();
+          }
+        })
+        .catch(function () { /* offline: wie ingelogd was, mag door */ });
+    })();
+  </script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="theme-color" content="#82176D"/>

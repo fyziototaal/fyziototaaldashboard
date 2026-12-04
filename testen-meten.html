@@ -1,4 +1,4 @@
-<!-- APP_VERSION: 2026-11-27.2 -->
+<!-- APP_VERSION: 2026-12-04.1 -->
 <!doctype html>
 <html lang="nl">
 <head>
@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
   // ===== Versiecheck — VERHOOG BIJ ELKE WIJZIGING (hier én in de comment op regel 1) =====
-  const APP_VERSION = "2026-11-27.2";
+  const APP_VERSION = "2026-12-04.1";
   (function(){
     function check(){
       fetch(location.pathname + "?_check=" + Date.now(), { cache: "no-store" })
@@ -35,6 +35,43 @@
     window.tmCheckVersion = check;
   })();
 </script>
+
+  <!--
+    DASHBOARD-INLOG — niet verwijderen.
+    Alleen collega's met een actief dashboard-account kunnen deze tool openen.
+    Niet ingelogd, account verwijderd of pincode gereset? Dan word je
+    doorgestuurd naar de inlog op het dashboard (index.html) en daarna
+    automatisch teruggebracht naar deze tool.
+  -->
+  <script>
+    (function () {
+      var LOGIN_KEY = "fyzio-dashboard-login-v1";
+      var login = null;
+      try { login = JSON.parse(localStorage.getItem(LOGIN_KEY) || "null"); } catch (e) {}
+      function naarInlog() {
+        document.documentElement.style.visibility = "hidden";
+        try { sessionStorage.setItem("fyzio-dashboard-terug", location.pathname + location.hash); } catch (e) {}
+        location.replace("index.html");
+      }
+      if (!login || !login.id) { naarInlog(); return; }
+      var KEY = "sb_publishable_EiIt1zJuqgjj-2FJ4mXTlg__kmUrPu5";
+      fetch("https://szunargvsmtzbbnmnghc.supabase.co/rest/v1/storage?key=eq.fyzio_dashboard_accounts_v1&select=value",
+            { headers: { apikey: KEY, Authorization: "Bearer " + KEY }, cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rows) {
+          if (!rows || !rows.length) return;
+          var lijst = rows[0].value;
+          if (typeof lijst === "string") lijst = JSON.parse(lijst);
+          var acc = (lijst || []).find(function (a) { return a.id === login.id; });
+          if (!acc || (acc.session || 1) !== (login.session || 1)) {
+            try { localStorage.removeItem(LOGIN_KEY); } catch (e) {}
+            naarInlog();
+          }
+        })
+        .catch(function () { /* offline: wie ingelogd was, mag door */ });
+    })();
+  </script>
+
 <title>Testen & meten — Fyzio Totaal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">

@@ -1,4 +1,4 @@
-<!-- APP_VERSION: 2026-09-23.5 -->
+<!-- APP_VERSION: 2026-12-04.1 -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -10,7 +10,7 @@
   <title>Schouderrapportage – Fyzio Totaal</title>
 
   <script>
-    var APP_VERSION = "2026-09-23.5";
+    var APP_VERSION = "2026-12-04.1";
     (function () {
       if (location.search.indexOf("_v=") === -1) {
         fetch(location.pathname + "?_nocache=" + Date.now(), { cache: "no-store" })
@@ -25,6 +25,43 @@
       }
     })();
   </script>
+
+  <!--
+    DASHBOARD-INLOG — niet verwijderen.
+    Alleen collega's met een actief dashboard-account kunnen deze tool openen.
+    Niet ingelogd, account verwijderd of pincode gereset? Dan word je
+    doorgestuurd naar de inlog op het dashboard (index.html) en daarna
+    automatisch teruggebracht naar deze tool.
+  -->
+  <script>
+    (function () {
+      var LOGIN_KEY = "fyzio-dashboard-login-v1";
+      var login = null;
+      try { login = JSON.parse(localStorage.getItem(LOGIN_KEY) || "null"); } catch (e) {}
+      function naarInlog() {
+        document.documentElement.style.visibility = "hidden";
+        try { sessionStorage.setItem("fyzio-dashboard-terug", location.pathname + location.hash); } catch (e) {}
+        location.replace("index.html");
+      }
+      if (!login || !login.id) { naarInlog(); return; }
+      var KEY = "sb_publishable_EiIt1zJuqgjj-2FJ4mXTlg__kmUrPu5";
+      fetch("https://szunargvsmtzbbnmnghc.supabase.co/rest/v1/storage?key=eq.fyzio_dashboard_accounts_v1&select=value",
+            { headers: { apikey: KEY, Authorization: "Bearer " + KEY }, cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rows) {
+          if (!rows || !rows.length) return;
+          var lijst = rows[0].value;
+          if (typeof lijst === "string") lijst = JSON.parse(lijst);
+          var acc = (lijst || []).find(function (a) { return a.id === login.id; });
+          if (!acc || (acc.session || 1) !== (login.session || 1)) {
+            try { localStorage.removeItem(LOGIN_KEY); } catch (e) {}
+            naarInlog();
+          }
+        })
+        .catch(function () { /* offline: wie ingelogd was, mag door */ });
+    })();
+  </script>
+
 
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
@@ -131,7 +168,7 @@
 <div id="app"></div>
 
 <script>
-var APP_VERSION = "2026-09-23.5";
+var APP_VERSION = "2026-12-04.1";
 
 var state = {
   apiKey: localStorage.getItem("ft_apikey") || "",

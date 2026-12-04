@@ -1,6 +1,80 @@
+<!-- APP_VERSION: 2026-12-04.1 -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
+
+  <!--
+    AUTOMATISCHE VERSIECHECK — moet het allereerste script blijven.
+    Verhoog APP_VERSION bij ELKE wijziging, op beide plekken:
+    1) de HTML-comment op regel 1, 2) de constante hieronder.
+  -->
+  <script>
+    (function () {
+      var APP_VERSION = "2026-12-04.1";
+      window.APP_VERSION = APP_VERSION;
+      var alGeherladen = new URLSearchParams(location.search).has("_v");
+      fetch(location.pathname, { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.text() : null; })
+        .then(function (html) {
+          if (!html) return;
+          var m = html.match(/<!--\s*APP_VERSION:\s*([^\s]+)\s*-->/);
+          if (!m) return;
+          if (m[1] !== APP_VERSION && !alGeherladen) {
+            location.replace(location.pathname + "?_v=" + Date.now());
+          } else if (alGeherladen && history.replaceState) {
+            history.replaceState(null, "", location.pathname + location.hash);
+          }
+        })
+        .catch(function () {});
+      // Versienummer klein onderaan de pagina tonen
+      document.addEventListener("DOMContentLoaded", function () {
+        var d = document.createElement("div");
+        d.textContent = "Versie " + APP_VERSION;
+        d.style.cssText = "text-align:center;font:10.5px Poppins,'Segoe UI',sans-serif;color:#a99aa5;padding:10px 0 14px;letter-spacing:.4px;";
+        document.body.appendChild(d);
+      });
+    })();
+  </script>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
+  <!--
+    DASHBOARD-INLOG — niet verwijderen.
+    Alleen collega's met een actief dashboard-account kunnen deze tool openen.
+    Niet ingelogd, account verwijderd of pincode gereset? Dan word je
+    doorgestuurd naar de inlog op het dashboard (index.html) en daarna
+    automatisch teruggebracht naar deze tool.
+  -->
+  <script>
+    (function () {
+      var LOGIN_KEY = "fyzio-dashboard-login-v1";
+      var login = null;
+      try { login = JSON.parse(localStorage.getItem(LOGIN_KEY) || "null"); } catch (e) {}
+      function naarInlog() {
+        document.documentElement.style.visibility = "hidden";
+        try { sessionStorage.setItem("fyzio-dashboard-terug", location.pathname + location.hash); } catch (e) {}
+        location.replace("index.html");
+      }
+      if (!login || !login.id) { naarInlog(); return; }
+      var KEY = "sb_publishable_EiIt1zJuqgjj-2FJ4mXTlg__kmUrPu5";
+      fetch("https://szunargvsmtzbbnmnghc.supabase.co/rest/v1/storage?key=eq.fyzio_dashboard_accounts_v1&select=value",
+            { headers: { apikey: KEY, Authorization: "Bearer " + KEY }, cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rows) {
+          if (!rows || !rows.length) return;
+          var lijst = rows[0].value;
+          if (typeof lijst === "string") lijst = JSON.parse(lijst);
+          var acc = (lijst || []).find(function (a) { return a.id === login.id; });
+          if (!acc || (acc.session || 1) !== (login.session || 1)) {
+            try { localStorage.removeItem(LOGIN_KEY); } catch (e) {}
+            naarInlog();
+          }
+        })
+        .catch(function () { /* offline: wie ingelogd was, mag door */ });
+    })();
+  </script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">

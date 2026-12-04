@@ -1,4 +1,4 @@
-<!-- APP_VERSION: 2026-12-04.1 -->
+<!-- APP_VERSION: 2026-12-04.2 -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -9,7 +9,7 @@
   -->
   <script>
     (function () {
-      var APP_VERSION = "2026-12-04.1";
+      var APP_VERSION = "2026-12-04.2";
       window.APP_VERSION = APP_VERSION;
 
       var params = new URLSearchParams(location.search);
@@ -770,12 +770,23 @@
           me = acc;
           schrijfLogin(acc);
           toonApp();
+          if (!acc.mustChange) naarTerug();
         } finally {
           $("login-btn").disabled = false;
         }
       }
 
       function uitloggen() { wisLogin(); toonLogin(); }
+
+      // Kwam je via een tool hier terecht (niet ingelogd)? Dan na het inloggen terug naar die tool.
+      var TERUG_KEY = "fyzio-dashboard-terug";
+      function naarTerug() {
+        var t = null;
+        try { t = sessionStorage.getItem(TERUG_KEY); sessionStorage.removeItem(TERUG_KEY); } catch (e) {}
+        // Alleen een pagina op deze eigen site, geen dashboard zelf
+        var pad = t ? t.split("#")[0] : "";
+        if (t && t.charAt(0) === "/" && t.charAt(1) !== "/" && /\.html$/.test(pad) && !/\/index\.html$/.test(pad)) location.replace(t);
+      }
 
       // ---------- Pincode wijzigen ----------
       function openPin(verplicht) {
@@ -808,7 +819,7 @@
           me.mustChange = false;
           toon($("pin-msg"), "Je pincode is gewijzigd.", true);
           $("pin-close").hidden = false;
-          setTimeout(function () { $("pin-panel").hidden = true; }, 1200);
+          setTimeout(function () { $("pin-panel").hidden = true; naarTerug(); }, 1200);
         } catch (e) {
           toon($("pin-msg"), "Opslaan lukte niet. Controleer je internetverbinding en probeer het opnieuw.");
         } finally {
@@ -929,6 +940,7 @@
             me = acc;
             schrijfLogin(acc);
             toonApp();
+            if (!acc.mustChange) naarTerug();
             return;
           }
           wisLogin();
