@@ -1,4 +1,4 @@
-<!-- APP_VERSION: 2026-11-30.2 -->
+<!-- APP_VERSION: 2026-12-04.1 -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -9,7 +9,7 @@
   -->
   <script>
     (function () {
-      var APP_VERSION = "2026-11-30.2";
+      var APP_VERSION = "2026-12-04.1";
       window.APP_VERSION = APP_VERSION;
 
       var params = new URLSearchParams(location.search);
@@ -190,9 +190,75 @@
       padding: 4px 9px;
       border-radius: 20px;
     }
+
+    /* ---------- Inloggen & accounts ---------- */
+    /* Tot de inlogcheck klaar is, tonen we de tools niet (geen 'flits' van de inhoud) */
+    body.auth-pending #app, body.auth-out #app { display: none !important; }
+    body.auth-pending #login-view, body.auth-in #login-view { display: none !important; }
+    body.auth-pending #auth-loading { display: block; }
+    #auth-loading { display: none; text-align: center; color: #999; font-size: 13px; padding: 40px 0; }
+
+    .card { background: #fff; border-radius: 18px; padding: 26px 22px; box-shadow: 0 2px 14px rgba(130,23,109,0.08); }
+    .login-card { max-width: 380px; margin: 8px auto 0; }
+    .login-card h2 { font-size: 19px; font-weight: 700; text-align: center; margin-bottom: 4px; }
+    .login-card .sub { font-size: 13px; color: #777; text-align: center; margin-bottom: 20px; }
+    .field { display: block; margin-bottom: 14px; }
+    .field span { display: block; font-size: 12px; font-weight: 600; color: #555; margin-bottom: 5px; }
+    .inp {
+      width: 100%; font-family: inherit; font-size: 15px; color: #1a1a1a;
+      background: #fff; border: 1.5px solid #e2d5df; border-radius: 12px;
+      padding: 11px 13px; outline: none; -webkit-appearance: none; appearance: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    select.inp { background-image: linear-gradient(45deg, transparent 50%, #82176D 50%), linear-gradient(135deg, #82176D 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 34px; }
+    .inp:focus { border-color: #82176D; box-shadow: 0 0 0 4px #f3e3ef; }
+    .btn {
+      font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+      border-radius: 12px; padding: 11px 18px; border: none;
+      background: linear-gradient(120deg, #82176D, #a8368f); color: #fff;
+      box-shadow: 0 2px 10px rgba(130,23,109,0.2); transition: background 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover { background: linear-gradient(120deg, #6b1259, #8f2d78); box-shadow: 0 4px 14px rgba(130,23,109,0.28); }
+    .btn:disabled { opacity: 0.6; cursor: default; }
+    .btn.block { width: 100%; }
+    .btn-sec {
+      font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+      border-radius: 10px; padding: 7px 12px; background: #fff; color: #555; border: 1.5px solid #e2d5df;
+    }
+    .btn-sec:hover { background: #faf7f9; }
+    .link-btn { font-family: inherit; background: none; border: none; cursor: pointer; font-size: 12.5px; font-weight: 600; color: #82176D; padding: 4px 2px; }
+    .link-btn:hover { text-decoration: underline; }
+    .link-btn.danger { color: #be123c; }
+    .msg { font-size: 13px; margin: 4px 0 12px; }
+    .msg.err { color: #be123c; }
+    .msg.ok { color: #15803d; }
+    .hint { font-size: 12px; color: #888; line-height: 1.5; }
+
+    .user-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 20px; font-size: 13px; color: #555;
+    }
+    .user-bar strong { color: #82176D; }
+    .user-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .panel { margin-bottom: 28px; }
+    .panel h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .panel .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .acc-list { list-style: none; border-top: 1px solid #f0e8ee; }
+    .acc-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f0e8ee; flex-wrap: wrap; }
+    .acc-name { flex: 1; min-width: 120px; font-size: 14px; font-weight: 600; }
+    .acc-name small { display: block; font-weight: 400; font-size: 11.5px; color: #999; }
+    .acc-row label { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: #555; cursor: pointer; }
+    .acc-row input[type=checkbox], .add-row input[type=checkbox] { accent-color: #82176D; width: 16px; height: 16px; }
+    .add-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+    .add-row .inp { flex: 1; min-width: 160px; }
+    .add-row label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #555; }
+    .pin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 480px) { .pin-grid { grid-template-columns: 1fr; } }
+    .warn-bar { background: #fff7ed; color: #9a3412; border-radius: 12px; padding: 10px 14px; font-size: 12.5px; margin-bottom: 16px; }
   </style>
 </head>
-<body>
+<body class="auth-pending">
 
   <div class="hero">
     <span class="badge-top">🔒 Alleen voor intern gebruik</span>
@@ -203,6 +269,74 @@
   </div>
 
   <div class="container">
+
+    <div id="auth-loading">Even controleren of je bent ingelogd…</div>
+
+    <!-- ===================== INLOGGEN ===================== -->
+    <div id="login-view">
+      <div class="card login-card">
+        <h2>Welkom</h2>
+        <p class="sub">Kies je naam en vul je pincode in.<br>Je blijft daarna ingelogd op dit apparaat.</p>
+        <div id="login-warn" class="warn-bar" hidden></div>
+        <label class="field"><span>Naam</span>
+          <select id="login-name" class="inp"><option value="">Kies je naam…</option></select>
+        </label>
+        <label class="field"><span>Pincode</span>
+          <input id="login-pin" class="inp" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="current-password">
+        </label>
+        <p id="login-msg" class="msg err" hidden></p>
+        <button type="button" id="login-btn" class="btn block">Inloggen</button>
+        <p class="hint" style="margin-top:14px; text-align:center;">Eerste keer? Je pincode is <strong>0000</strong>; je kiest daarna zelf een nieuwe.<br>Pincode kwijt? Vraag Lonneke, Lars of Rob om een reset.</p>
+      </div>
+    </div>
+
+    <!-- ===================== DASHBOARD (na inloggen) ===================== -->
+    <div id="app">
+
+    <div class="user-bar">
+      <div>Ingelogd als <strong id="user-name"></strong></div>
+      <div class="user-actions">
+        <button type="button" class="btn-sec" id="btn-beheer" hidden>⚙️ Accounts beheren</button>
+        <button type="button" class="btn-sec" id="btn-pin">Pincode wijzigen</button>
+        <button type="button" class="btn-sec" id="btn-logout">Uitloggen</button>
+      </div>
+    </div>
+
+    <!-- Pincode wijzigen (ook verplicht na eerste login of reset) -->
+    <div class="card panel" id="pin-panel" hidden>
+      <div class="panel-head">
+        <div>
+          <h3>Pincode wijzigen</h3>
+          <p class="hint" id="pin-intro">Kies een nieuwe pincode van 4 tot 6 cijfers.</p>
+        </div>
+        <button type="button" class="link-btn" id="pin-close">Sluiten</button>
+      </div>
+      <div class="pin-grid">
+        <label class="field"><span>Nieuwe pincode</span><input id="pin1" class="inp" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
+        <label class="field"><span>Herhaal nieuwe pincode</span><input id="pin2" class="inp" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
+      </div>
+      <p id="pin-msg" class="msg" hidden></p>
+      <button type="button" class="btn" id="pin-save">Pincode opslaan</button>
+    </div>
+
+    <!-- Accountbeheer (alleen beheerders) -->
+    <div class="card panel" id="beheer-panel" hidden>
+      <div class="panel-head">
+        <div>
+          <h3>Accounts beheren</h3>
+          <p class="hint">Verwijder je een account, dan wordt die collega op al zijn of haar apparaten uitgelogd zodra het dashboard daar weer opent.</p>
+        </div>
+        <button type="button" class="link-btn" id="beheer-close">Sluiten</button>
+      </div>
+      <ul class="acc-list" id="acc-list"></ul>
+      <div class="add-row">
+        <input id="new-name" class="inp" type="text" placeholder="Naam nieuwe collega" autocomplete="off">
+        <label><input type="checkbox" id="new-admin"> Beheerder</label>
+        <button type="button" class="btn" id="add-btn">Toevoegen</button>
+      </div>
+      <p id="beheer-msg" class="msg" hidden></p>
+      <p class="hint" style="margin-top:6px;">Nieuwe accounts krijgen pincode 0000 en moeten bij de eerste keer inloggen zelf een nieuwe kiezen.</p>
+    </div>
 
     <div class="search-wrap">
       <span class="search-icon">🔍</span>
@@ -382,6 +516,8 @@
         <div>Sla op als bladwijzer: <code>fyziototaal.github.io/fyziototaaldashboard</code></div>
       </div>
     </div>
+
+    </div><!-- /#app -->
   </div>
 
   <footer>
@@ -468,6 +604,372 @@
     wisKnop.addEventListener('click', function () { zoekveld.value = ''; filter(); zoekveld.focus(); });
 
     kleurKaarten();
+  </script>
+
+  <script>
+    /* =====================================================================
+       INLOGGEN & ACCOUNTBEHEER
+       ---------------------------------------------------------------------
+       - Accounts staan in de bestaande Supabase-tabel `storage` (key/value),
+         onder de sleutel ACCOUNTS_KEY. Geen extra SQL nodig.
+       - Pincodes worden niet leesbaar opgeslagen, alleen als SHA-256-hash.
+       - Ingelogd blijven: alleen account-id + sessienummer staan in
+         localStorage van dit apparaat, nooit de pincode.
+       - Bij elke keer openen wordt gecontroleerd of het account nog bestaat
+         en of het sessienummer nog klopt. Account verwijderd of pincode
+         gereset door een beheerder? Dan is de collega direct uitgelogd.
+       - Let op: dit is een toegangsdrempel, geen echte beveiliging. De check
+         gebeurt in de browser en de losse tool-pagina's zijn via hun eigen
+         adres nog bereikbaar.
+       ===================================================================== */
+    (function () {
+      var SB_URL = "https://szunargvsmtzbbnmnghc.supabase.co";
+      var SB_KEY = "sb_publishable_EiIt1zJuqgjj-2FJ4mXTlg__kmUrPu5";
+      var ACCOUNTS_KEY = "fyzio_dashboard_accounts_v1";
+      var LOGIN_KEY = "fyzio-dashboard-login-v1";
+      var DEFAULT_PIN = "0000";
+
+      // Startlijst — wordt alleen gebruikt als er nog géén accountlijst in Supabase staat.
+      var START_TEAM = [
+        { name: "Lonneke", admin: true },
+        { name: "Lars", admin: true },
+        { name: "Rob", admin: true },
+        { name: "Ellen", admin: false },
+        { name: "Jan Willem", admin: false },
+        { name: "Jesper", admin: false },
+        { name: "Julia", admin: false },
+        { name: "Laura", admin: false },
+        { name: "Lynn", admin: false },
+        { name: "Matthijs", admin: false },
+        { name: "Mayke", admin: false },
+        { name: "Nikita", admin: false }
+      ];
+
+      var accounts = [];
+      var me = null;
+      var offline = false;
+
+      function $(id) { return document.getElementById(id); }
+      function setState(s) {
+        document.body.classList.remove("auth-pending", "auth-in", "auth-out");
+        document.body.classList.add("auth-" + s);
+      }
+      function toon(el, tekst, ok) {
+        el.textContent = tekst || "";
+        el.hidden = !tekst;
+        el.className = "msg " + (ok ? "ok" : "err");
+      }
+      function uid() { return "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+      function sorteer(lijst) {
+        return lijst.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "nl", { sensitivity: "base" }); });
+      }
+
+      async function hashPin(id, pin) {
+        var data = new TextEncoder().encode("fyzio-dashboard|" + id + "|" + pin);
+        var buf = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      }
+
+      // ---------- Supabase (tabel `storage`, value = JSON-tekst) ----------
+      var H = { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" };
+
+      // Geeft de accountlijst terug, null als de sleutel nog niet bestaat; gooit een fout bij netwerkproblemen.
+      async function laadAccounts() {
+        var r = await fetch(SB_URL + "/rest/v1/storage?key=eq." + encodeURIComponent(ACCOUNTS_KEY) + "&select=value", { headers: H, cache: "no-store" });
+        if (!r.ok) throw new Error("Supabase " + r.status);
+        var rows = await r.json();
+        if (!rows.length) return null;
+        var v = rows[0].value;
+        if (typeof v === "string") v = JSON.parse(v);
+        return Array.isArray(v) ? v : [];
+      }
+
+      async function bewaarAccounts(lijst) {
+        var value = JSON.stringify(lijst);
+        var up = await fetch(SB_URL + "/rest/v1/storage?on_conflict=key", {
+          method: "POST", headers: Object.assign({ Prefer: "resolution=merge-duplicates,return=minimal" }, H),
+          body: JSON.stringify({ key: ACCOUNTS_KEY, value: value })
+        });
+        if (up.ok) { accounts = lijst; return; }
+        // Fallback (zelfde patroon als groepsbeheer): bijwerken, anders invoegen
+        var pa = await fetch(SB_URL + "/rest/v1/storage?key=eq." + encodeURIComponent(ACCOUNTS_KEY), {
+          method: "PATCH", headers: Object.assign({ Prefer: "return=representation" }, H), body: JSON.stringify({ value: value })
+        });
+        if (!pa.ok) throw new Error("Opslaan mislukt (" + pa.status + ")");
+        var rows = await pa.json();
+        if (!rows.length) {
+          var ins = await fetch(SB_URL + "/rest/v1/storage", {
+            method: "POST", headers: Object.assign({ Prefer: "return=minimal" }, H), body: JSON.stringify({ key: ACCOUNTS_KEY, value: value })
+          });
+          if (!ins.ok) throw new Error("Opslaan mislukt (" + ins.status + ")");
+        }
+        accounts = lijst;
+      }
+
+      // Altijd eerst de nieuwste lijst ophalen vóór een wijziging, zodat twee beheerders elkaar niet overschrijven.
+      async function wijzig(fn) {
+        var vers = await laadAccounts();
+        var lijst = fn((vers || accounts).map(function (a) { return Object.assign({}, a); }));
+        await bewaarAccounts(lijst);
+        return lijst;
+      }
+
+      async function maakStartlijst() {
+        var lijst = [];
+        for (var i = 0; i < START_TEAM.length; i++) {
+          var id = uid() + i;
+          lijst.push({ id: id, name: START_TEAM[i].name, admin: START_TEAM[i].admin, pinHash: await hashPin(id, DEFAULT_PIN), mustChange: true, session: 1 });
+        }
+        await bewaarAccounts(lijst);
+        return lijst;
+      }
+
+      // ---------- Lokaal onthouden ----------
+      function leesLogin() { try { return JSON.parse(localStorage.getItem(LOGIN_KEY) || "null"); } catch (e) { return null; } }
+      function schrijfLogin(acc) { try { localStorage.setItem(LOGIN_KEY, JSON.stringify({ id: acc.id, session: acc.session || 1, name: acc.name, admin: !!acc.admin })); } catch (e) {} }
+      function wisLogin() { try { localStorage.removeItem(LOGIN_KEY); } catch (e) {} }
+
+      // ---------- Weergave ----------
+      function vulNamen() {
+        var sel = $("login-name");
+        sel.innerHTML = '<option value="">Kies je naam…</option>';
+        sorteer(accounts).forEach(function (a) {
+          var o = document.createElement("option");
+          o.value = a.id; o.textContent = a.name;
+          sel.appendChild(o);
+        });
+      }
+
+      function toonLogin(melding) {
+        me = null;
+        vulNamen();
+        $("login-pin").value = "";
+        toon($("login-msg"), melding || "");
+        setState("out");
+      }
+
+      function toonApp() {
+        $("user-name").textContent = me.name;
+        $("btn-beheer").hidden = !me.admin;
+        $("beheer-panel").hidden = true;
+        if (me.mustChange) openPin(true); else $("pin-panel").hidden = true;
+        setState("in");
+      }
+
+      // ---------- Inloggen ----------
+      async function inloggen() {
+        var id = $("login-name").value, pin = $("login-pin").value.trim();
+        if (!id) return toon($("login-msg"), "Kies eerst je naam.");
+        if (!pin) return toon($("login-msg"), "Vul je pincode in.");
+        $("login-btn").disabled = true;
+        try {
+          try { var vers = await laadAccounts(); if (vers) accounts = vers; } catch (e) { /* val terug op geladen lijst */ }
+          var acc = accounts.find(function (a) { return a.id === id; });
+          if (!acc) { vulNamen(); return toon($("login-msg"), "Dit account bestaat niet meer."); }
+          if ((await hashPin(acc.id, pin)) !== acc.pinHash) return toon($("login-msg"), "Pincode klopt niet. Pincode kwijt? Vraag een beheerder om een reset.");
+          me = acc;
+          schrijfLogin(acc);
+          toonApp();
+        } finally {
+          $("login-btn").disabled = false;
+        }
+      }
+
+      function uitloggen() { wisLogin(); toonLogin(); }
+
+      // ---------- Pincode wijzigen ----------
+      function openPin(verplicht) {
+        $("pin1").value = ""; $("pin2").value = "";
+        toon($("pin-msg"), "");
+        $("pin-intro").textContent = verplicht
+          ? "Je logt in met de standaardpincode. Kies eerst een eigen pincode van 4 tot 6 cijfers."
+          : "Kies een nieuwe pincode van 4 tot 6 cijfers.";
+        $("pin-close").hidden = !!verplicht;
+        $("pin-panel").hidden = false;
+        $("pin1").focus();
+      }
+
+      async function bewaarPin() {
+        var p1 = $("pin1").value.trim(), p2 = $("pin2").value.trim();
+        if (!/^\d{4,6}$/.test(p1)) return toon($("pin-msg"), "Kies een pincode van 4 tot 6 cijfers.");
+        if (p1 !== p2) return toon($("pin-msg"), "De pincodes zijn niet gelijk.");
+        if (p1 === DEFAULT_PIN) return toon($("pin-msg"), "Kies een andere pincode dan 0000.");
+        $("pin-save").disabled = true;
+        try {
+          var hash = await hashPin(me.id, p1);
+          var bestaat = true;
+          await wijzig(function (lijst) {
+            var a = lijst.find(function (x) { return x.id === me.id; });
+            if (!a) { bestaat = false; return lijst; }
+            a.pinHash = hash; a.mustChange = false;
+            return lijst;
+          });
+          if (!bestaat) { wisLogin(); return toonLogin("Je account bestaat niet meer."); }
+          me.mustChange = false;
+          toon($("pin-msg"), "Je pincode is gewijzigd.", true);
+          $("pin-close").hidden = false;
+          setTimeout(function () { $("pin-panel").hidden = true; }, 1200);
+        } catch (e) {
+          toon($("pin-msg"), "Opslaan lukte niet. Controleer je internetverbinding en probeer het opnieuw.");
+        } finally {
+          $("pin-save").disabled = false;
+        }
+      }
+
+      // ---------- Beheer ----------
+      function renderBeheer() {
+        var ul = $("acc-list");
+        ul.innerHTML = "";
+        sorteer(accounts).forEach(function (a) {
+          var li = document.createElement("li");
+          li.className = "acc-row";
+
+          var naam = document.createElement("div");
+          naam.className = "acc-name";
+          naam.textContent = a.name + (a.id === me.id ? " (jij)" : "");
+          var sub = document.createElement("small");
+          sub.textContent = a.mustChange ? "Nog geen eigen pincode" : "Eigen pincode ingesteld";
+          naam.appendChild(sub);
+
+          var lab = document.createElement("label");
+          var cb = document.createElement("input");
+          cb.type = "checkbox"; cb.checked = !!a.admin;
+          cb.disabled = a.id === me.id; // jezelf geen beheerrechten afnemen
+          cb.title = a.id === me.id ? "Je kunt je eigen beheerrechten niet uitzetten" : "";
+          cb.addEventListener("change", function () { zetBeheerder(a.id, cb.checked); });
+          lab.appendChild(cb); lab.appendChild(document.createTextNode(" Beheerder"));
+
+          var reset = document.createElement("button");
+          reset.type = "button"; reset.className = "link-btn"; reset.textContent = "Pincode resetten";
+          reset.addEventListener("click", function () { resetPin(a); });
+
+          li.appendChild(naam); li.appendChild(lab); li.appendChild(reset);
+
+          if (a.id !== me.id) {
+            var del = document.createElement("button");
+            del.type = "button"; del.className = "link-btn danger"; del.textContent = "Verwijderen";
+            del.addEventListener("click", function () { verwijder(a); });
+            li.appendChild(del);
+          }
+          ul.appendChild(li);
+        });
+      }
+
+      async function beheerActie(fn, okTekst) {
+        try {
+          await wijzig(fn);
+          renderBeheer();
+          toon($("beheer-msg"), okTekst, true);
+        } catch (e) {
+          toon($("beheer-msg"), e.message && e.message.indexOf("Opslaan") === 0 ? e.message : "Opslaan lukte niet. Controleer je internetverbinding en probeer het opnieuw.");
+        }
+      }
+
+      function zetBeheerder(id, aan) {
+        beheerActie(function (lijst) {
+          var a = lijst.find(function (x) { return x.id === id; });
+          if (a) a.admin = aan;
+          return lijst;
+        }, aan ? "Beheerrechten toegevoegd." : "Beheerrechten verwijderd.");
+      }
+
+      async function resetPin(a) {
+        if (!confirm("Pincode van " + a.name + " terugzetten naar 0000?\n" + a.name + " wordt op alle apparaten uitgelogd en kiest bij de volgende login een nieuwe pincode.")) return;
+        var hash = await hashPin(a.id, DEFAULT_PIN);
+        beheerActie(function (lijst) {
+          var x = lijst.find(function (y) { return y.id === a.id; });
+          if (x) { x.pinHash = hash; x.mustChange = true; x.session = (x.session || 1) + 1; }
+          return lijst;
+        }, "Pincode van " + a.name + " is gereset naar 0000.");
+      }
+
+      function verwijder(a) {
+        if (!confirm(a.name + " verwijderen?\n" + a.name + " kan daarna niet meer inloggen op het dashboard en wordt op alle apparaten uitgelogd.")) return;
+        beheerActie(function (lijst) {
+          return lijst.filter(function (x) { return x.id !== a.id; });
+        }, a.name + " is verwijderd.");
+      }
+
+      async function voegToe() {
+        var naam = $("new-name").value.trim().replace(/\s+/g, " ");
+        if (!naam) return toon($("beheer-msg"), "Vul een naam in.");
+        if (accounts.some(function (a) { return a.name.toLowerCase() === naam.toLowerCase(); })) return toon($("beheer-msg"), "Er bestaat al een account met deze naam.");
+        var id = uid();
+        var nieuw = { id: id, name: naam, admin: $("new-admin").checked, pinHash: await hashPin(id, DEFAULT_PIN), mustChange: true, session: 1 };
+        $("add-btn").disabled = true;
+        await beheerActie(function (lijst) { return lijst.concat([nieuw]); }, naam + " is toegevoegd met pincode 0000.");
+        $("add-btn").disabled = false;
+        $("new-name").value = ""; $("new-admin").checked = false;
+      }
+
+      // ---------- Opstarten ----------
+      async function start() {
+        var lokaal = leesLogin();
+        try {
+          var lijst = await laadAccounts();
+          if (lijst === null) lijst = await maakStartlijst();
+          accounts = lijst;
+        } catch (e) {
+          offline = true;
+          // Geen verbinding met Supabase: wie al ingelogd was, mag gewoon door; anderen moeten wachten.
+          if (lokaal) {
+            me = { id: lokaal.id, name: lokaal.name || "", admin: false, session: lokaal.session };
+            toonApp();
+            return;
+          }
+          $("login-warn").textContent = "Kan de accountlijst nu niet ophalen. Controleer je internetverbinding en herlaad de pagina.";
+          $("login-warn").hidden = false;
+          toonLogin();
+          return;
+        }
+
+        if (lokaal) {
+          var acc = accounts.find(function (a) { return a.id === lokaal.id; });
+          if (acc && (acc.session || 1) === (lokaal.session || 1)) {
+            me = acc;
+            schrijfLogin(acc);
+            toonApp();
+            return;
+          }
+          wisLogin();
+          return toonLogin(acc ? "Je pincode is gereset door een beheerder. Log opnieuw in met 0000." : "Je account is niet meer actief. Neem contact op met een beheerder als dit niet klopt.");
+        }
+        toonLogin();
+      }
+
+      // ---------- Knoppen ----------
+      $("login-btn").addEventListener("click", inloggen);
+      $("login-pin").addEventListener("keydown", function (e) { if (e.key === "Enter") inloggen(); });
+      $("btn-logout").addEventListener("click", uitloggen);
+      $("btn-pin").addEventListener("click", function () { openPin(false); });
+      $("pin-close").addEventListener("click", function () { $("pin-panel").hidden = true; });
+      $("pin-save").addEventListener("click", bewaarPin);
+      $("pin2").addEventListener("keydown", function (e) { if (e.key === "Enter") bewaarPin(); });
+      $("btn-beheer").addEventListener("click", async function () {
+        toon($("beheer-msg"), "");
+        try { var vers = await laadAccounts(); if (vers) accounts = vers; } catch (e) {}
+        renderBeheer();
+        $("beheer-panel").hidden = false;
+        $("beheer-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      $("beheer-close").addEventListener("click", function () { $("beheer-panel").hidden = true; });
+      $("add-btn").addEventListener("click", voegToe);
+      $("new-name").addEventListener("keydown", function (e) { if (e.key === "Enter") voegToe(); });
+
+      // Opnieuw controleren als het tabblad weer actief wordt (bijv. dashboard dat al dagen openstaat)
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState !== "visible" || !me) return;
+        laadAccounts().then(function (lijst) {
+          if (!lijst) return;
+          accounts = lijst;
+          var acc = lijst.find(function (a) { return a.id === me.id; });
+          if (!acc || (acc.session || 1) !== (me.session || 1)) { wisLogin(); toonLogin(acc ? "Je pincode is gereset door een beheerder. Log opnieuw in met 0000." : "Je account is niet meer actief."); }
+          else { me = acc; $("btn-beheer").hidden = !acc.admin; }
+        }).catch(function () {});
+      });
+
+      start();
+    })();
   </script>
 
 </body>
