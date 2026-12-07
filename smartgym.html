@@ -1,11 +1,11 @@
-<!-- APP_VERSION: 2026-12-07.1 -->
+<!-- APP_VERSION: 2026-12-07.2 -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
 <script>
 /* Versiecheck: altijd de nieuwste versie laden (moet het eerste script blijven) */
 (function () {
-  var APP_VERSION = "2026-12-07.1";
+  var APP_VERSION = "2026-12-07.2";
   window.APP_VERSION = APP_VERSION;
   try {
     var al = new URLSearchParams(location.search).has("_v");
@@ -373,7 +373,7 @@ const CONFIG = {
   SUPABASE_URL: "https://szunargvsmtzbbnmnghc.supabase.co",
   SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN6dW5hcmd2c210emJibm1uZ2hjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0Mzc5ODAsImV4cCI6MjA5NjAxMzk4MH0.LkGK2QmvcDdYgT5vRU9hPvn-sBUPVyNqH86v3R6PJ-U",
   // Link naar het rooster in Virtuagym waar patiënten hun DKN-sportmoment inplannen. Leeg = knop wordt niet getoond.
-  VIRTUAGYM_URL: "",
+  VIRTUAGYM_URL: "https://fyziototaal.virtuagym.com/",
 };
 const DEMO = !CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY;
 
