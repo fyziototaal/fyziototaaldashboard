@@ -1,11 +1,11 @@
-<!-- APP_VERSION: 2026-12-07.10 -->
+<!-- APP_VERSION: 2026-12-07.11 -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
 <script>
 /* Versiecheck: altijd de nieuwste versie laden (moet het eerste script blijven) */
 (function () {
-  var APP_VERSION = "2026-12-07.10";
+  var APP_VERSION = "2026-12-07.11";
   window.APP_VERSION = APP_VERSION;
   try {
     var al = new URLSearchParams(location.search).has("_v");
@@ -135,6 +135,18 @@ input,select,textarea{font-family:inherit;max-width:100%;min-width:0;box-sizing:
 .set{flex:1;min-width:64px;height:56px;border-radius:14px;border:2px solid var(--rand);background:#fff;color:var(--grijs);font-weight:700;font-size:16px}
 .set.aan{background:var(--groen);border-color:var(--groen);color:#fff}
 .fb{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.setrij{display:grid;grid-template-columns:58px 1fr auto;gap:8px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--rand)}
+.setnr{font-weight:700}
+.setkg{background:none;border:1.5px dashed #cfc3cc;border-radius:10px;padding:8px 10px;font-weight:700;font-size:16px;color:var(--tekst);justify-self:start;font-family:inherit}
+.setkg .potlood{font-size:13px;opacity:.6;margin-left:4px}
+.setkg-inv{width:110px;font-size:16px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--paars);font-family:inherit}
+.setrij .set{height:46px;min-width:84px;flex:none}
+.setrij .setfb{grid-column:1/-1}
+.setfb button{height:50px;font-size:15px}
+.advies{border-radius:14px;padding:12px 14px;margin:2px 0 10px;background:var(--tag-b);color:#0b4b5c;font-size:14px;line-height:1.45}
+.advies.zwaar{background:var(--oranje-l);color:#7a4300}
+.advies p{margin:4px 0 10px}
+.advies-knoppen{display:flex;gap:8px;flex-wrap:wrap}
 .fb button{height:70px;border-radius:16px;border:2px solid var(--rand);background:#fff;color:var(--tekst);font-size:16px;font-weight:600}
 .fb button.licht.aan{background:var(--tag-b);border-color:var(--blauw);color:var(--blauw)}
 .fb button.goed.aan{background:var(--groen-l);border-color:var(--groen);color:var(--groen)}
@@ -346,6 +358,11 @@ html.dkn .ts-waarde b{color:#fff}
 html.dkn .records{color:#c9f5dc}
 html.dkn .set{background:#3a4458;border-color:transparent;color:#c7cfdb}
 html.dkn .set.aan{background:var(--cta);color:#0e1420}
+html.dkn .setrij{border-top-color:rgba(255,255,255,.08)}
+html.dkn .setkg{color:#fff;border-color:rgba(255,255,255,.28)}
+html.dkn .setkg-inv{background:#1a1f2c;color:#fff;border-color:#36c4f5}
+html.dkn .advies{background:rgba(54,196,245,.14);color:#d6f3ff}
+html.dkn .advies.zwaar{background:rgba(240,160,32,.16);color:#ffd9a0}
 html.dkn .fb button,html.dkn .pijn button{background:#3a4458;border-color:transparent;color:#fff}
 html.dkn .fb button.licht.aan{background:#4d8fe0;border-color:#4d8fe0;color:#fff}
 html.dkn .fb button.goed.aan{background:#2fbf71;border-color:#2fbf71;color:#0e1420}
@@ -714,14 +731,14 @@ function verwerkTraining(p, session, results) {
     let gebruikt = ex.kg;
     if (metGewicht && r.kgGebruikt && ex.kg && r.kgGebruikt !== ex.kg) {
       factor *= r.kgGebruikt / ex.kg; gebruikt = r.kgGebruikt;
-      meld(`${ex.oef}: ander gewicht gebruikt, ${nl(r.kgGebruikt)} kg in plaats van ${nl(ex.kg)} kg. Dit is nu het uitgangspunt.`, "gewicht");
+      meld(`${ex.oef}: gewicht aangepast tijdens de training, ${nl(r.kgGebruikt)} kg in plaats van ${nl(ex.kg)} kg${r.setData ? ` (sets: ${r.setData.map((x) => nl(x.kg)).join(" / ")} kg)` : ""}. Dit is nu het uitgangspunt.`, "gewicht");
     }
     if (r.pain) meld(`${ex.oef}: pijn gemeld${ex.ijk && metGewicht ? ", gewicht blijft gelijk" : ""}`, "pijn");
     else if (ex.ijk && r.fb === "licht") { if (metGewicht) factor *= 1 + STAP; meld(`${ex.oef}: te licht${metGewicht ? ", gewicht 10% omhoog" : " (stel snelheid of level zelf bij)"}`, "licht"); }
     else if (ex.ijk && r.fb === "zwaar") { if (metGewicht) factor *= 1 - STAP; meld(`${ex.oef}: te zwaar${metGewicht ? ", gewicht 10% omlaag" : " (stel snelheid of level zelf bij)"}`, "zwaar"); }
     if (r.opmerking) meld(`${ex.oef}: "${r.opmerking}"`, "opmerking");
     if (metGewicht) corrections[ex.machine] = { factor };
-    hist.unshift({ date: nu, session: p.session, phase: p.phase, machine: ex.machine, oef: ex.oef, weight: gebruikt, inst: instLabel({ ...ex, kg: gebruikt }), fb: r.fb || null, pain: !!r.pain, opmerking: r.opmerking || "", anders: gebruikt !== ex.kg });
+    hist.unshift({ date: nu, session: p.session, phase: p.phase, machine: ex.machine, oef: ex.oef, weight: gebruikt, inst: instLabel({ ...ex, kg: gebruikt }), fb: r.fb || null, pain: !!r.pain, opmerking: r.opmerking || "", anders: gebruikt !== ex.kg, sets: r.setData ? r.setData.map((x) => ({ kg: x.kg, fb: x.fb || null })) : undefined });
   });
   const done = p.session >= totaal(p);
   return { ...p, corrections, alerts: alerts.slice(0, 80), history: hist.slice(0, 300), lastTraining: nu, session: done ? totaal(p) : p.session + 1, phaseDone: done };
@@ -1436,16 +1453,40 @@ function Oefening({ p, ex, nr, totaal, start, terug, bewaar }) {
   const [fb, setFb] = useState(start?.fb || null);
   const [pijn, setPijn] = useState(start ? start.pain : ex.ijk ? null : false);
   const metGewicht = (ex.mode === "Standard" || ex.mode === "Eccentric") && !ex.ontbreekt;
-  const [anders, setAnders] = useState(!!start?.kgGebruikt);
-  const [kgG, setKgG] = useState(start?.kgGebruikt ?? "");
+  // Per set: gewicht (aanpasbaar) en in week 1-3 hoe het voelde
+  const perSet = metGewicht;
+  const [sd, setSd] = useState(() => start?.setData || Array.from({ length: ex.sets }, (_, i) => (start ? { kg: i === 0 ? start.kgGebruikt ?? null : null, fb: start.fb || null, klaar: true } : { kg: null, fb: null, klaar: false })));
+  const [keuze, setKeuze] = useState({});
+  const [bewerk, setBewerk] = useState(null);
+  const kgVan = (i) => { for (let j = i; j >= 0; j--) if (sd[j] && sd[j].kg != null) return sd[j].kg; return ex.kg; };
+  const klaarSet = (i) => (ex.ijk ? !!sd[i].fb : sd[i].klaar);
   const [meld, setMeld] = useState(!!(start?.opmerking || (!ex.ijk && start?.pain)));
   const [opm, setOpm] = useState(start?.opmerking || "");
-  const kanOpslaan = ex.ijk ? fb && pijn !== null : true;
+  const kanOpslaan = ex.ijk ? (perSet ? sd.some((x) => x.fb) : fb) && pijn !== null : true;
   const [rust, setRust] = useState(0);
   useEffect(() => { if (rust <= 0) return; const t = setTimeout(() => setRust(rust - 1), 1000); return () => clearTimeout(t); }, [rust]);
   const mi = MODE_INFO[ex.mode];
   const groot = { fontSize: "clamp(56px,16vw,96px)", lineHeight: 1, fontWeight: 800, color: "var(--paars)", letterSpacing: "-1px" };
   const tikSet = (i) => { const n = i + 1 === gedaan ? i : i + 1; setGedaan(n); if (n > gedaan && n < ex.sets) setRust(ex.rest); };
+  const zetSet = (i, patch) => {
+    const was = klaarSet(i);
+    const nieuw = sd.map((x, j) => (j === i ? { ...x, ...patch } : x));
+    setSd(nieuw);
+    const nu = ex.ijk ? !!nieuw[i].fb : nieuw[i].klaar;
+    if (!was && nu && i < ex.sets - 1) setRust(ex.rest);
+  };
+  const zetKg = (i, v) => { const n = Number(String(v).replace(",", ".")); if (!(n > 0) || n === kgVan(i)) return; zetSet(i, { kg: Math.round(n * 2) / 2 }); };
+  // Advies voor de volgende set (alleen week 1-3): 2x te licht = zwaarder, 1x te zwaar = lichter
+  const advies = (i) => {
+    if (!ex.ijk || i >= ex.sets - 1 || keuze[i] || sd[i + 1].kg != null || klaarSet(i + 1) || !ex.kg) return null;
+    const kg = kgVan(i), f = sd[i].fb;
+    if (f === "licht" && i >= 1 && sd[i - 1].fb === "licht" && kgVan(i - 1) === kg) { const n = Math.max(kg + 2.5, round25(kg * (1 + STAP))); return { soort: "licht", n, d: n - kg, kg }; }
+    if (f === "zwaar") { const n = Math.min(kg - 2.5, round25(kg * (1 - STAP))); return n >= 2.5 ? { soort: "zwaar", n, d: kg - n, kg } : null; }
+    return null;
+  };
+  const telGedaan = perSet ? sd.filter((_, i) => klaarSet(i)).length : gedaan;
+  const laatsteIdx = perSet ? sd.reduce((a, _, i) => (klaarSet(i) ? i : a), -1) : -1;
+  const laatsteFb = laatsteIdx >= 0 ? sd[laatsteIdx].fb : null;
 
   const [lampje, setLampje] = useState(true);
 
@@ -1499,40 +1540,64 @@ function Oefening({ p, ex, nr, totaal, start, terug, bewaar }) {
 
       <div className="kaart">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10, gap: 8 }}>
-          <b>Tik een set aan als je klaar bent</b>
+          <b>{perSet && ex.ijk ? "Hoe voelde elke set?" : "Tik een set aan als je klaar bent"}</b>
           {rust > 0 && <span className="rust" aria-live="polite">Rust {rust} s</span>}
         </div>
-        <div className="sets">{Array.from({ length: ex.sets }).map((_, i) => (
-          <button key={i} className={`set ${i < gedaan ? "aan" : ""}`} onClick={() => tikSet(i)} aria-label={`Set ${i + 1}`}>{i < gedaan ? "✓" : `Set ${i + 1}`}</button>
-        ))}</div>
+        {perSet && ex.ijk && <p className="klein" style={{ marginTop: 0 }}>Week {ex.week} van 3: we zoeken samen je juiste gewicht. Geef na elke set aan hoe zwaar het voelde.</p>}
+        {perSet ? sd.map((x, i) => {
+          const kg = kgVan(i); const adv = advies(i);
+          return (
+            <React.Fragment key={i}>
+              <div className="setrij">
+                <span className="setnr">Set {i + 1}</span>
+                {bewerk === i
+                  ? <input className="setkg-inv" type="text" inputMode="decimal" autoFocus defaultValue={nl(kg)} aria-label={`Gewicht set ${i + 1} in kg`} onBlur={(e) => { zetKg(i, e.target.value); setBewerk(null); }} onKeyDown={(e) => e.key === "Enter" && e.target.blur()} />
+                  : <button className="setkg" onClick={() => setBewerk(i)} aria-label={`Gewicht set ${i + 1} aanpassen, nu ${nl(kg)} kg`}>{nl(kg)} kg<span className="potlood">✎</span></button>}
+                {ex.ijk
+                  ? <div className="fb setfb">{[["licht", "Te licht"], ["goed", "Goed"], ["zwaar", "Te zwaar"]].map(([k, l]) =>
+                      <button key={k} className={`${k} ${x.fb === k ? "aan" : ""}`} onClick={() => zetSet(i, { fb: x.fb === k ? null : k })}>{l}</button>)}</div>
+                  : <button className={`set ${x.klaar ? "aan" : ""}`} onClick={() => zetSet(i, { klaar: !x.klaar })} aria-label={`Set ${i + 1} klaar`}>{x.klaar ? "✓" : "Klaar"}</button>}
+              </div>
+              {adv && (
+                <div className={`advies ${adv.soort}`} role="status">
+                  <b>{adv.soort === "licht" ? "Twee sets te licht" : "Te zwaar"}</b>
+                  <p>{adv.soort === "licht" ? `Je mag het gewicht voor set ${i + 2} verhogen met ${nl(adv.d)} kg, naar ${nl(adv.n)} kg.` : `Verlaag het gewicht voor set ${i + 2} met ${nl(adv.d)} kg, naar ${nl(adv.n)} kg.`} Stel dit in op het schermpje van het toestel.</p>
+                  <div className="advies-knoppen">
+                    <button className="knop sm" onClick={() => { zetSet(i + 1, { kg: adv.n }); setKeuze({ ...keuze, [i]: "ja" }); }}>{adv.soort === "licht" ? "Verhogen" : "Verlagen"} naar {nl(adv.n)} kg</button>
+                    <button className="knop2 sm" onClick={() => setKeuze({ ...keuze, [i]: "nee" })}>Ik houd {nl(adv.kg)} kg</button>
+                  </div>
+                </div>
+              )}
+            </React.Fragment>
+          );
+        }) : (
+          <div className="sets">{Array.from({ length: ex.sets }).map((_, i) => (
+            <button key={i} className={`set ${i < gedaan ? "aan" : ""}`} onClick={() => tikSet(i)} aria-label={`Set ${i + 1}`}>{i < gedaan ? "✓" : `Set ${i + 1}`}</button>
+          ))}</div>
+        )}
+        {perSet && <p className="klein" style={{ margin: "10px 0 0" }}>Heb je het gewicht op het toestel veranderd? Tik op het gewicht bij die set en vul in wat je hebt gebruikt. De volgende sets gaan daarvan uit.</p>}
+        {perSet && ex.ijk && laatsteIdx === ex.sets - 1 && (laatsteFb === "licht" || laatsteFb === "zwaar") && <p className="klein" style={{ margin: "8px 0 0" }}>Je volgende training wordt het gewicht iets {laatsteFb === "licht" ? "hoger" : "lager"}.</p>}
       </div>
 
       <div className="kaart">
         {ex.ijk && (<>
-          <p className="klein" style={{ marginTop: 0 }}>Week {ex.week} van 3: we zoeken samen je juiste gewicht.</p>
-          <b style={{ display: "block", marginBottom: 10 }}>Hoe voelde deze oefening?</b>
-          <div className="fb">
-            {[["licht", "Te licht"], ["goed", "Goed"], ["zwaar", "Te zwaar"]].map(([k, l]) =>
-              <button key={k} className={`${k} ${fb === k ? "aan" : ""}`} onClick={() => setFb(k)}>{l}</button>)}
-          </div>
-          <b style={{ display: "block", marginTop: 16 }}>Pijn tijdens de oefening?</b>
+          {!perSet && <>
+            <p className="klein" style={{ marginTop: 0 }}>Week {ex.week} van 3: we zoeken samen je juiste instelling.</p>
+            <b style={{ display: "block", marginBottom: 10 }}>Hoe voelde deze oefening?</b>
+            <div className="fb">
+              {[["licht", "Te licht"], ["goed", "Goed"], ["zwaar", "Te zwaar"]].map(([k, l]) =>
+                <button key={k} className={`${k} ${fb === k ? "aan" : ""}`} onClick={() => setFb(k)}>{l}</button>)}
+            </div>
+          </>}
+          <b style={{ display: "block", marginTop: perSet ? 0 : 16 }}>Pijn tijdens de oefening?</b>
           <div className="pijn" style={{ marginTop: 8 }}>
             <button className={`nee ${pijn === false ? "aan" : ""}`} onClick={() => setPijn(false)}>Nee</button>
             <button className={`ja ${pijn === true ? "aan" : ""}`} onClick={() => setPijn(true)}>Ja</button>
           </div>
         </>)}
         <div className="meldlinks">
-          {metGewicht && <button className="link" onClick={() => setAnders(!anders)}>{anders ? "× " : ""}Ander gewicht gebruikt?</button>}
           <button className="link" onClick={() => setMeld(!meld)}>{meld ? "× " : ""}{ex.ijk ? "Opmerking toevoegen" : "Pijn gehad of iets melden?"}</button>
         </div>
-        {anders && (
-          <div className="meldvak fade">
-            <label className="veld">Welk gewicht heb je gebruikt?
-              <input type="number" step="0.5" min="0" inputMode="decimal" value={kgG} placeholder={`${nl(ex.kg)} kg in je schema`} onChange={(e) => setKgG(e.target.value)} />
-            </label>
-            <p className="klein" style={{ margin: "6px 0 0" }}>Je fysiotherapeut krijgt hiervan een melding. Je volgende training gaat uit van dit gewicht.</p>
-          </div>
-        )}
         {meld && (
           <div className="meldvak fade">
             {!ex.ijk && (
@@ -1547,7 +1612,10 @@ function Oefening({ p, ex, nr, totaal, start, terug, bewaar }) {
           </div>
         )}
         <button className="knop vol" style={{ marginTop: 16 }} disabled={!kanOpslaan}
-          onClick={() => bewaar({ fb: ex.ijk ? fb : null, pain: !!pijn, sets: gedaan, opmerking: opm.trim(), kgGebruikt: anders && Number(kgG) > 0 ? Number(kgG) : null })}>
+          onClick={() => {
+            const kgEind = perSet && laatsteIdx >= 0 ? kgVan(laatsteIdx) : ex.kg;
+            bewaar({ fb: ex.ijk ? (perSet ? laatsteFb : fb) : null, pain: !!pijn, sets: telGedaan, opmerking: opm.trim(), kgGebruikt: perSet && kgEind !== ex.kg ? kgEind : null, setData: perSet ? sd.map((x, i) => ({ ...x, kg: kgVan(i) })) : null });
+          }}>
           {nr < totaal ? "Opslaan en volgende oefening" : "Opslaan"}
         </button>
       </div>
