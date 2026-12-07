@@ -1,11 +1,11 @@
-<!-- APP_VERSION: 2026-12-07.2 -->
+<!-- APP_VERSION: 2026-12-07.5 -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
 <script>
 /* Versiecheck: altijd de nieuwste versie laden (moet het eerste script blijven) */
 (function () {
-  var APP_VERSION = "2026-12-07.2";
+  var APP_VERSION = "2026-12-07.5";
   window.APP_VERSION = APP_VERSION;
   try {
     var al = new URLSearchParams(location.search).has("_v");
@@ -169,6 +169,9 @@ table.t tr.klik:hover td{background:#faf6f9}
 .fasegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .faseblok{border:1px solid var(--rand);border-top:5px solid;border-radius:16px;padding:14px}
 .knoprij{display:flex;gap:8px;flex-wrap:wrap}
+.collega-lijst{display:grid;gap:2px}
+.collega-rij{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #f0e8ee}
+.collega-rij>span:first-child{flex:1;min-width:200px}
 .inplanknop{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;width:100%;box-sizing:border-box}
 .metingen{display:grid;gap:6px}
 .meting-kop,.meting-rij{display:grid;grid-template-columns:1.5fr repeat(3,minmax(64px,1fr)) 1fr;gap:8px;align-items:center}
@@ -394,8 +397,9 @@ const INT_OPTIES = Array.from({ length: 11 }, (_, i) => i);
 const REST_OPTIES = [0, 15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240];
 const intTekst = (n) => `${n} op een schaal van 0 (heel licht) tot 10 (maximaal)`;
 // Alle toestellen. Welke een patiënt per training doet, bepaalt de fysio.
-const TOESTELLEN = ["Leg press", "Leg extension", "Leg curl", "Squat", "Abductor", "Adductor", "Bench press", "Shoulder press", "Lat pulldown", "Pec dec retro", "Abdominal crunch", "Back extension", "Functional trainer"];
+const TOESTELLEN = ["Leg press", "Leg extension", "Leg curl", "Squat", "Abductor", "Adductor", "Bench press", "Shoulder press", "Lat pulldown", "Pec fly / Reverse fly", "Abdominal crunch", "Back extension", "Functional trainer"];
 const FT = "Functional trainer";
+const FLY = "Pec fly / Reverse fly"; // één toestel, twee oefeningen: kies per training
 const FREQ_OPTIES = [1, 2, 3, 4, 5];
 const STD_FREQ = 2, STD_WEKEN = 6, STD_SETS = 3, STD_REPS = 10;
 // Week 1 t/m 3: juiste gewicht bepalen met feedback van de patiënt. Daarna: graded activity, vaste opbouw per week.
@@ -488,7 +492,7 @@ const PLAN = {
     Sport: ["Shoulder press zwaar", "C", null, false, "Zwaar en krachtig omhoog, gecontroleerd terug."],
     Performance: ["Shoulder press explosief", "El", null, false, "Explosief omhoog, terug laten veren."],
   },
-  "Pec dec retro": {
+  "Pec fly / Reverse fly": {
     Basis: ["Reverse fly", "C", null, false, "Armen naar achter openen, schouderbladen naar elkaar. Licht en rustig."],
     Medium: ["Reverse fly", "E+", null, false, "Openen normaal, terugkeren langzaam afremmen."],
     Sport: ["Reverse fly zwaar", "C", null, false, "Krachtig openen, schouders laag."],
@@ -496,6 +500,12 @@ const PLAN = {
   },
 };
 /* Standen zoals ze op het scherm van het DKN-toestel staan */
+const PECFLY = {
+  Basis: ["Pec fly", "C", null, false, "Armen licht gebogen voor je borst naar elkaar toe brengen, rustig terug. Schouders laag."],
+  Medium: ["Pec fly", "E+", null, false, "Naar elkaar toe gaat normaal, het terugkeren langzaam afremmen."],
+  Sport: ["Pec fly zwaar", "C", null, false, "Krachtig naar elkaar toe, gecontroleerd terug. Schouders laag."],
+  Performance: ["Pec fly snel", "I", "Snel", false, "Zo snel en krachtig mogelijk naar elkaar toe."],
+};
 const MODES = ["Standard", "Eccentric", "Isokinetic", "Elastic"];
 const MODE_INFO = {
   Standard: { name: "Standard", plain: "Normaal duwen of trekken, gecontroleerd terug." },
@@ -523,7 +533,7 @@ function instLabel(ex) {
 const TESTS = [
   ["legpress", "Leg press"], ["legext", "Leg extension"], ["legcurl", "Leg curl"], ["squat", "Squat"],
   ["abd", "Abductor"], ["add", "Adductor"], ["bench", "Bench press"], ["shoulder", "Shoulder press"],
-  ["lat", "Lat pulldown"], ["pecdec", "Pec dec retro"], ["buik", "Abdominal crunch"], ["rug", "Back extension"], ["ft", "Functional trainer"],
+  ["lat", "Lat pulldown"], ["pecdec", "Pec fly / Reverse fly"], ["buik", "Abdominal crunch"], ["rug", "Back extension"], ["ft", "Functional trainer"],
 ];
 const getal = (v) => (v === "" || v == null || isNaN(Number(v)) ? null : Number(v));
 /* oude gegevens (abductie-adductie / abd-back als één toestel) omzetten */
@@ -538,7 +548,7 @@ function normPatient(p) {
   if (!Array.isArray(p.trainingen)) {
     // oude A/B-indeling omzetten: training 1 = A, training 2 = B
     const uit = p.uit || [];
-    const A = ["Leg press", "Leg curl", "Abductor", "Adductor", "Lat pulldown", "Abdominal crunch", "Back extension", FT], B = ["Squat", "Leg extension", "Bench press", "Shoulder press", "Pec dec retro", FT];
+    const A = ["Leg press", "Leg curl", "Abductor", "Adductor", "Lat pulldown", "Abdominal crunch", "Back extension", FT], B = ["Squat", "Leg extension", "Bench press", "Shoulder press", "Reverse fly", FT];
     const oudA = (m) => (m === FT ? "Functional trainer A" : m), oudB = (m) => (m === FT ? "Functional trainer B" : m);
     out.freq = 2; out.weken = 6;
     out.trainingen = [A.filter((m) => !uit.includes(oudA(m))), B.filter((m) => !uit.includes(oudB(m)))];
@@ -550,12 +560,14 @@ function normPatient(p) {
   out.freq = out.freq || STD_FREQ; out.weken = out.weken || STD_WEKEN;
   out.trainingen = Array.from({ length: out.freq }, (_, i) => out.trainingen[i] || []);
   // oude namen Buik/Rug -> Abdominal crunch/Back extension
-  const hernoem = (x) => (typeof x === "string" ? x.replace(/^Buik(?=$|,| \d)/, "Abdominal crunch").replace(/^Rug(?=$|,| \d)/, "Back extension") : x);
-  out.trainingen = out.trainingen.map((t) => t.map(hernoem));
+  const hernoem = (x) => (typeof x === "string" ? x.replace(/^Buik(?=$|,| \d)/, "Abdominal crunch").replace(/^Rug(?=$|,| \d)/, "Back extension").replace(/^Pec dec retro(?=$| \d)/, FLY).replace(/^Pec dec retro(?=,)/, "Reverse fly") : x);
+  // toestelnamen (niet de oefeningnamen): Pec dec retro / Reverse fly -> Pec fly / Reverse fly
+  const hernoemToestel = (x) => (typeof x === "string" ? hernoem(x).replace(/^Reverse fly(?=$| \d)/, FLY) : x);
+  out.trainingen = out.trainingen.map((t) => t.map(hernoemToestel));
   ["refOverride", "instelling", "corrections", "ftEigen"].forEach((k) => {
-    out[k] = Object.fromEntries(Object.entries(out[k] || {}).map(([naam, v]) => [hernoem(naam), v]));
+    out[k] = Object.fromEntries(Object.entries(out[k] || {}).map(([naam, v]) => [hernoemToestel(naam), v]));
   });
-  out.history = (out.history || []).map((h) => ({ ...h, machine: hernoem(h.machine), oef: hernoem(h.oef) }));
+  out.history = (out.history || []).map((h) => ({ ...h, machine: hernoemToestel(h.machine), oef: hernoem(h.oef) }));
   out.alerts = (out.alerts || []).map((a) => ({ ...a, text: hernoem(a.text) }));
   // instellingen per toestel (oud) omzetten naar instellingen per toestel per training
   ["refOverride", "instelling", "corrections"].forEach((k) => {
@@ -586,7 +598,7 @@ function refFor(m, t) {
     "Leg press": g("legpress"), "Leg extension": g("legext"), "Leg curl": g("legcurl"), Squat: g("squat"),
     Abductor: g("abd"), Adductor: g("add"), "Bench press": g("bench"), "Lat pulldown": g("lat"),
     "Shoulder press": g("shoulder") ?? (g("bench") != null ? g("bench") * 0.6 : null),
-    "Pec dec retro": g("pecdec") ?? (g("lat") != null ? g("lat") * 0.3 : null),
+    "Pec fly / Reverse fly": g("pecdec") ?? (g("lat") != null ? g("lat") * 0.3 : null),
     "Abdominal crunch": g("buik"), "Back extension": g("rug"), "Functional trainer": g("ft"),
   };
   return map[m] ?? null;
@@ -604,7 +616,8 @@ function buildSession(p, sessieNr) {
   const weekFactor = ijk ? 1 : Math.pow(1 + opbouw, Math.min(week, p.weken) - IJK_WEKEN);
   return ((p.trainingen || [])[slot - 1] || []).filter((m) => PLAN[m]).map((m) => {
     const key = oefKey(m, slot);
-    let [oef, code, spd, ds, instr] = PLAN[m][p.phase];
+    const inst0 = (p.instelling || {})[key] || {};
+    let [oef, code, spd, ds, instr] = (m === FLY && inst0.variant === "pec" ? PECFLY : PLAN[m])[p.phase];
     const eigen = (p.ftEigen || {})[key];
     if (eigen && eigen.naam) { oef = eigen.naam; instr = eigen.instr || "Voer de oefening uit zoals je fysiotherapeut heeft voorgedaan."; }
     const inst = (p.instelling || {})[key] || {};
@@ -756,10 +769,30 @@ const store = {
   async fysioLogin(email, pw) { if (DEMO) return; const { error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error; },
   async fysioUit() { if (!DEMO) await sb.auth.signOut(); },
   // lijst van collega's: iedereen die ooit in het fysio-dashboard is ingelogd
-  async meldAan(user) { if (DEMO) return; try { await sb.from("sg_medewerkers").upsert({ id: user.id, email: user.email, naam: naamUitEmail(user.email), laatst_gezien: new Date().toISOString() }); } catch {} },
+  // Collega's: handmatig toegevoegd door het team, en automatisch iedereen die inlogt
+  async meldAan(user) {
+    if (DEMO) return;
+    try {
+      const { data } = await sb.from("sg_medewerkers").select("email").ilike("email", user.email).maybeSingle();
+      if (data) await sb.from("sg_medewerkers").update({ id: user.id, laatst_gezien: new Date().toISOString() }).ilike("email", user.email);
+      else await sb.from("sg_medewerkers").insert({ id: user.id, email: user.email.toLowerCase(), naam: naamUitEmail(user.email) });
+    } catch {}
+  },
   async medewerkers() {
-    if (DEMO) return [{ id: "demo", email: "demo@fyziototaal.nl", naam: "Demo" }, { id: "c1", email: "collega@fyziototaal.nl", naam: "Collega" }];
+    if (DEMO) return veilig.lees("ftsg_demo_collegas", [{ email: "demo@fyziototaal.nl", naam: "Demo" }, { email: "collega@fyziototaal.nl", naam: "Collega" }]);
     try { const { data, error } = await sb.from("sg_medewerkers").select("id, email, naam").order("naam"); return error ? [] : data; } catch { return []; }
+  },
+  async collegaOpslaan(c) {
+    c = { naam: c.naam.trim(), email: c.email.trim().toLowerCase() };
+    if (DEMO) { const l = (await store.medewerkers()).filter((x) => x.email !== c.email); veilig.schrijf("ftsg_demo_collegas", [...l, c].sort((a, b) => a.naam.localeCompare(b.naam))); return; }
+    const { data } = await sb.from("sg_medewerkers").select("email").eq("email", c.email).maybeSingle();
+    const { error } = data ? await sb.from("sg_medewerkers").update({ naam: c.naam }).eq("email", c.email) : await sb.from("sg_medewerkers").insert(c);
+    if (error) throw error;
+  },
+  async collegaVerwijderen(email) {
+    if (DEMO) { veilig.schrijf("ftsg_demo_collegas", (await store.medewerkers()).filter((x) => x.email !== email)); return; }
+    const { error } = await sb.from("sg_medewerkers").delete().eq("email", email);
+    if (error) throw error;
   },
   async wachtwoordZetten(pw) { const { error } = await sb.auth.updateUser({ password: pw }); if (error) throw error; },
   async wachtwoordVergeten(email) { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (error) throw error; },
@@ -952,10 +985,45 @@ function PatientOmgeving({ sessie, setSessie, uitloggen }) {
   );
 }
 
+/* ---------- Collega's beheren (voor behandelaar-keuzes) ---------- */
+function CollegasBeheer({ lijst, sluit, ververs }) {
+  const [naam, setNaam] = useState(""); const [email, setEmail] = useState(""); const [fout, setFout] = useState("");
+  const voegToe = async () => {
+    setFout("");
+    if (!naam.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) { setFout("Vul een naam en een geldig e-mailadres in."); return; }
+    try { await store.collegaOpslaan({ naam, email }); setNaam(""); setEmail(""); ververs(); } catch (e) { setFout("Opslaan mislukt: " + (e.message || e)); }
+  };
+  return (
+    <section className="kaart fade">
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
+        <h2>Collega's</h2>
+        <button className="knop2 sm" onClick={sluit}>Sluiten</button>
+      </div>
+      <p className="klein" style={{ marginTop: 0 }}>Deze collega's kun je kiezen als behandelaar, bij het invoeren van een test en bij het overdragen van een patiënt. Gebruik hetzelfde e-mailadres als waarmee de collega inlogt. Wie inlogt, komt hier ook automatisch bij.</p>
+      <div className="collega-lijst">
+        {lijst.length === 0 && <p className="klein">Nog geen collega's.</p>}
+        {lijst.map((c) => (
+          <div key={c.email} className="collega-rij">
+            <span><b>{c.naam || naamUitEmail(c.email)}</b> <span className="klein">{c.email}</span></span>
+            <button className="link" style={{ fontSize: 13 }} onClick={async () => { const n = prompt("Naam van deze collega:", c.naam || ""); if (n && n.trim()) { await store.collegaOpslaan({ naam: n, email: c.email }); ververs(); } }}>Naam wijzigen</button>
+            <button className="link" style={{ fontSize: 13, color: "var(--rood)" }} onClick={async () => { if (confirm(`${c.naam || c.email} uit de lijst halen? Patiënten van deze collega blijven gewoon bestaan.`)) { await store.collegaVerwijderen(c.email); ververs(); } }}>Verwijderen</button>
+          </div>
+        ))}
+      </div>
+      <div className="rij" style={{ marginTop: 12, alignItems: "end" }}>
+        <label className="veld">Naam<input value={naam} onChange={(e) => setNaam(e.target.value)} placeholder="bv. Jesper" /></label>
+        <label className="veld">E-mailadres<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="naam@fyziototaal.nl" onKeyDown={(e) => e.key === "Enter" && voegToe()} /></label>
+        <button className="knop sm" style={{ height: 46 }} onClick={voegToe}>Toevoegen</button>
+      </div>
+      {fout && <div className="melding fout" style={{ marginTop: 10 }}>{fout}</div>}
+    </section>
+  );
+}
+
 /* ---------- Behandelaar (eigenaar) van een patiënt ---------- */
 const naamUitEmail = (e) => { const d = String(e || "").split("@")[0].split(/[._-]/)[0]; return d ? d.charAt(0).toUpperCase() + d.slice(1) : "Onbekend"; };
 const alsBehandelaar = (user) => ({ id: user.id, email: user.email, naam: naamUitEmail(user.email) });
-const isVanMij = (p, user) => !!(p.eigenaar && user && (p.eigenaar.id === user.id || p.eigenaar.email === user.email));
+const isVanMij = (p, user) => !!(p.eigenaar && user && ((p.eigenaar.id && p.eigenaar.id === user.id) || String(p.eigenaar.email || "").toLowerCase() === String(user.email || "").toLowerCase()));
 
 /* ---------- Tegels in de stijl van het toestelscherm ---------- */
 const ICONEN = {
@@ -1332,8 +1400,9 @@ function GewichtVerloop({ p }) {
     const per = {};
     [...(p.history || [])].filter((h) => h.weight > 0).sort((a, b) => new Date(a.date) - new Date(b.date)).forEach((h) => {
       const toestel = machineLabel(h.machine);
-      const key = toestel === FT ? `${FT}|${h.oef}` : toestel;
-      const naam = toestel === FT ? h.oef : toestel;
+      const perOef = toestel === FT || toestel === FLY;
+      const key = perOef ? `${toestel}|${h.oef}` : toestel;
+      const naam = perOef ? h.oef : toestel;
       (per[key] = per[key] || { key, naam, punten: [] }).punten.push(h);
     });
     return Object.values(per).sort((a, b) => b.punten.length - a.punten.length || a.naam.localeCompare(b.naam));
@@ -1560,7 +1629,9 @@ const sorteer = (l) => [...l].sort((a, b) => prio(a) - prio(b) || (prio(a) === 0
 function Dashboard({ user, uit, startSel, naarTest }) {
   const [lijst, setLijst] = useState(null);
   const [medewerkers, setMedewerkers] = useState([]);
-  useEffect(() => { store.meldAan(user).then(() => store.medewerkers()).then(setMedewerkers); }, [user.id]);
+  const laadCollegas = () => store.medewerkers().then(setMedewerkers);
+  useEffect(() => { store.meldAan(user).then(laadCollegas); }, [user.id]);
+  const [collegasOpen, setCollegasOpen] = useState(false);
   const [weergave, setWeergaveState] = useState(() => veilig.lees("ftsg_weergave", "mijn"));
   const setWeergave = (w) => { setWeergaveState(w); veilig.schrijf("ftsg_weergave", w); };
   const [sel, setSel] = useState(startSel || null);
@@ -1575,7 +1646,7 @@ function Dashboard({ user, uit, startSel, naarTest }) {
   const mijn = lijst ? lijst.filter((p) => isVanMij(p, user)) : [];
   const zichtbaar = lijst ? (weergave === "mijn" ? mijn : lijst) : [];
   const meldingen = zichtbaar.reduce((n, p) => n + (p.alerts || []).filter((a) => !a.ack).length, 0);
-  const collegas = lijst ? Object.values([...medewerkers, ...lijst.map((p) => p.eigenaar).filter(Boolean)].reduce((acc, c) => { if (c && c.email && !acc[c.email]) acc[c.email] = { id: c.id, email: c.email, naam: c.naam || naamUitEmail(c.email) }; return acc; }, { [user.email]: alsBehandelaar(user) })).sort((a, b) => a.naam.localeCompare(b.naam)) : [];
+  const collegas = lijst ? Object.values([...medewerkers, ...lijst.map((p) => p.eigenaar).filter(Boolean)].reduce((acc, c) => { if (c && c.email && !acc[c.email.toLowerCase()]) acc[c.email.toLowerCase()] = { id: c.id, email: c.email.toLowerCase(), naam: c.naam || naamUitEmail(c.email) }; return acc; }, {})).sort((a, b) => a.naam.localeCompare(b.naam)) : [];
 
   return (
     <>
@@ -1599,11 +1670,13 @@ function Dashboard({ user, uit, startSel, naarTest }) {
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <input placeholder="Zoek op nummer, naam of behandelaar…" value={zoek} onChange={(e) => setZoek(e.target.value)} style={{ border: "1px solid #d6ccd4", borderRadius: 12, padding: "9px 12px", fontSize: 14 }} />
+                <button className="knop2 sm" onClick={() => setCollegasOpen(!collegasOpen)}>Collega's</button>
                 <button className="knop2 sm" onClick={() => setUitleg(!uitleg)}>Uitleg fases en gewichten</button>
                 {DEMO && <button className="knop2 sm" onClick={() => { if (confirm("Demodata terugzetten?")) { store.demoSchrijf(demoSeed()); laad(); } }}>Demodata herstellen</button>}
                 <button className="knop sm" onClick={() => setNieuw(true)}>+ Patiënt toevoegen</button>
               </div>
             </div>
+            {collegasOpen && <CollegasBeheer lijst={medewerkers} sluit={() => setCollegasOpen(false)} ververs={laadCollegas} />}
             {uitleg && <FaseUitleg sluit={() => setUitleg(false)} />}
             {nieuw && <NieuwePatient eigenaar={alsBehandelaar(user)} codes={lijst.map((x) => x.code)} nummers={lijst.map((x) => String(x.patnr || ""))} toonUitleg={() => setUitleg(true)} annuleer={() => setNieuw(false)} bewaar={async (p, pin) => { const r = await bewaar(p); await store.zetPin(r, pin); await laad(); setNieuw(false); setSel(r.id); }} />}
             <div className="kaart" style={{ padding: 6, overflowX: "auto" }}>
@@ -1696,8 +1769,8 @@ function TestInvoer({ user, klaar, naarPortaal, uit }) {
         await store.bewaar(np); klaar(gevonden.id);
       } else {
         const pin = maakPin();
-        const b = medewerkers.find((m) => m.email === beh);
-        const p = { eigenaar: b ? { id: b.id, email: b.email, naam: b.naam || naamUitEmail(b.email) } : beh === user.email ? alsBehandelaar(user) : null,
+        const b = opties.find((m) => m.email === beh);
+        const p = { eigenaar: b ? { id: b.id || null, email: b.email.toLowerCase(), naam: b.naam || naamUitEmail(b.email) } : null,
           code: maakCode((lijst || []).map((x) => x.code)), patnr: patnr.trim(), name: naam.trim(), phase: "Basis", session: 1, phaseDone: false, lastTraining: null,
           tests, testRuw: schoon, freq: STD_FREQ, weken: STD_WEKEN, trainingen: resize([], STD_FREQ),
           testHistory: [{ label: "Start Basis", date: nu, tests: { ...tests }, ruw: schoon, door }], corrections: {}, refOverride: {}, ftEigen: {}, history: [], alerts: [] };
@@ -1708,7 +1781,8 @@ function TestInvoer({ user, klaar, naarPortaal, uit }) {
     } catch (e) { setFout("Opslaan mislukt: " + (e.message || e)); }
     setBezig(false);
   };
-  const opties = [...medewerkers]; if (!opties.some((m) => m.email === user.email)) opties.unshift(alsBehandelaar(user));
+  const opties = [...medewerkers]; if (!opties.some((m) => m.email.toLowerCase() === user.email.toLowerCase())) opties.unshift(alsBehandelaar(user));
+  opties.sort((a, b) => (a.naam || a.email).localeCompare(b.naam || b.email));
   return (
     <>
       <Kop titel="SmartGym · Test invoeren" sub={<span className="pil">🔒 Alleen voor intern gebruik</span>}
@@ -1723,7 +1797,7 @@ function TestInvoer({ user, klaar, naarPortaal, uit }) {
             {!gevonden && patnr.trim() && (
               <label className="veld">Behandelaar<select value={beh} onChange={(e) => setBeh(e.target.value)}>
                 <option value="">Weet ik niet / later</option>
-                {opties.map((m) => <option key={m.email} value={m.email}>{m.email === user.email ? `Ik (${m.naam || naamUitEmail(m.email)})` : m.naam || naamUitEmail(m.email)}</option>)}
+                {opties.map((m) => <option key={m.email} value={m.email}>{m.email.toLowerCase() === user.email.toLowerCase() ? `${m.naam || naamUitEmail(m.email)} (ik)` : m.naam || naamUitEmail(m.email)}</option>)}
               </select></label>
             )}
           </div>
@@ -2051,6 +2125,7 @@ function Trainingsgewichten({ p, bewaar }) {
                     {(ex.handmatig || ex.instGewijzigd) && <button className="link" style={{ fontSize: 12.5 }} onClick={() => herstel(ex)}>↺ terug naar voorstel</button>}
                   </div>
                   <div className="instel">
+                    {ex.toestel === FLY && <label>Oefening<select value={(p.instelling?.[ex.machine]?.variant) || "reverse"} onChange={(e) => zetInst(ex, { variant: e.target.value })}><option value="reverse">Reverse fly</option><option value="pec">Pec fly</option></select></label>}
                     <label>Sets<select value={ex.sets} onChange={(e) => zetInst(ex, { sets: Number(e.target.value) })}>{SETS_OPTIES.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
                     <label>Herh.<select value={ex.reps} onChange={(e) => zetInst(ex, { reps: Number(e.target.value) })}>{REPS_OPTIES.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
                     <label>Rust<select value={ex.rest} onChange={(e) => zetInst(ex, { rest: Number(e.target.value) })}>{[...new Set([...REST_OPTIES, ex.rest])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n} s</option>)}</select></label>
