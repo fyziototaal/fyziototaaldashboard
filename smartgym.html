@@ -1,11 +1,11 @@
-<!-- APP_VERSION: 2026-12-07.5 -->
+<!-- APP_VERSION: 2026-12-07.9 -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
 <script>
 /* Versiecheck: altijd de nieuwste versie laden (moet het eerste script blijven) */
 (function () {
-  var APP_VERSION = "2026-12-07.5";
+  var APP_VERSION = "2026-12-07.9";
   window.APP_VERSION = APP_VERSION;
   try {
     var al = new URLSearchParams(location.search).has("_v");
@@ -146,7 +146,16 @@ input,select,textarea{font-family:inherit;max-width:100%;min-width:0;box-sizing:
 .rust{font-size:22px;font-weight:700;color:var(--blauw)}
 .notitie{border-left:4px solid var(--cyaan);background:var(--tag-b);color:#0b4b5c;padding:11px 14px;border-radius:0 12px 12px 0;font-size:14px}
 .notitie.oranje{border-color:var(--oranje);background:var(--oranje-l);color:#7a4300}
-.tabbar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--rand);display:flex;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.metbar{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.lampje-bg{position:fixed;inset:0;background:rgba(5,8,14,.72);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.lampje-doos{background:#fff;border-radius:18px;max-width:380px;width:100%;padding:24px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+html.dkn .lampje-doos{background:#1a1f2c;color:#fff;border:1px solid rgba(255,255,255,.1)}
+.lampjes{display:flex;justify-content:center;gap:26px;margin:6px 0 16px}
+.lampjes div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.lamp{width:46px;height:46px;border-radius:50%}
+.lamp.blauw{background:#2f6bff;box-shadow:0 0 18px #2f6bff}
+.lamp.groen{background:#1fd26b;box-shadow:0 0 22px #1fd26b}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--rand);display:flex;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
 .tabbar button{flex:1;background:none;border:0;padding:6px 4px;font-size:11.5px;font-weight:600;color:var(--grijs);display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:12px}
 .tabbar button .ic{font-size:20px;line-height:1}
 .tabbar button.aan{color:var(--paars);background:var(--tag-p)}
@@ -173,7 +182,14 @@ table.t tr.klik:hover td{background:#faf6f9}
 .collega-rij{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #f0e8ee}
 .collega-rij>span:first-child{flex:1;min-width:200px}
 .inplanknop{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;width:100%;box-sizing:border-box}
-.metingen{display:grid;gap:6px}
+.metingen{display:grid;gap:10px}
+.meting-blok{border:1px solid var(--rand);border-radius:14px;padding:8px 10px;display:grid;gap:4px}
+.meting-blokkop{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:2px}
+.meting-een{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--grijs);cursor:pointer}
+.meting-een input{accent-color:var(--paars);width:16px;height:16px}
+.meting-lsi{padding:0 8px 4px}
+.ft-toevoegen{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.ft-toevoegen input{flex:1;min-width:180px;font-size:15px;border:1px solid #d6ccd4;border-radius:10px;padding:8px 10px;font-family:inherit}
 .meting-kop,.meting-rij{display:grid;grid-template-columns:1.5fr repeat(3,minmax(64px,1fr)) 1fr;gap:8px;align-items:center}
 .meting-kop span{font-size:12px;font-weight:600;color:var(--grijs)}
 .meting-rij{padding:6px 8px;border-radius:12px}
@@ -182,7 +198,7 @@ table.t tr.klik:hover td{background:#faf6f9}
 .meting-rij input{width:100%;font-size:16px;border:1px solid #d6ccd4;border-radius:10px;padding:8px;text-align:right;background:#fff;color:var(--tekst)}
 .meting-rij input:focus{outline:none;border-color:var(--paars);box-shadow:0 0 0 3px var(--tag-p)}
 .meting-gem{font-weight:700;color:var(--paars);text-align:right}
-@media (max-width:600px){.meting-kop{display:none}.meting-rij{grid-template-columns:repeat(3,1fr);grid-template-areas:"naam naam gem" "a b c"}.meting-naam{grid-area:naam}.meting-gem{grid-area:gem}}
+@media (max-width:600px){.meting-kop{display:none}.meting-rij{grid-template-columns:repeat(3,1fr);grid-template-areas:"naam naam gem" "a b c"}.meting-naam{grid-area:naam}.meting-gem{grid-area:gem}.meting-rij .meting-naam:empty{display:none}}
 .startkeuze{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 .startknop{border:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:24px;transition:.15s;font-family:inherit;color:var(--tekst)}
 .startknop:hover{box-shadow:0 8px 28px rgba(130,23,109,.16);transform:translateY(-2px)}
@@ -533,7 +549,7 @@ function instLabel(ex) {
 const TESTS = [
   ["legpress", "Leg press"], ["legext", "Leg extension"], ["legcurl", "Leg curl"], ["squat", "Squat"],
   ["abd", "Abductor"], ["add", "Adductor"], ["bench", "Bench press"], ["shoulder", "Shoulder press"],
-  ["lat", "Lat pulldown"], ["pecdec", "Pec fly / Reverse fly"], ["buik", "Abdominal crunch"], ["rug", "Back extension"], ["ft", "Functional trainer"],
+  ["lat", "Lat pulldown"], ["pecfly", "Pec fly"], ["pecdec", "Reverse fly"], ["buik", "Abdominal crunch"], ["rug", "Back extension"], ["ft", "Functional trainer"],
 ];
 const getal = (v) => (v === "" || v == null || isNaN(Number(v)) ? null : Number(v));
 /* oude gegevens (abductie-adductie / abd-back als één toestel) omzetten */
@@ -591,17 +607,42 @@ const CRITERIA = {
   Performance: ["Krachtverlies kleiner dan 10% ten opzichte van vorige test"],
 };
 
-/* referentiewaarde (geschatte 1RM) per toestel; leeg = niet getest */
-function refFor(m, t) {
-  const g = (k) => getal(t[k]);
-  const map = {
-    "Leg press": g("legpress"), "Leg extension": g("legext"), "Leg curl": g("legcurl"), Squat: g("squat"),
-    Abductor: g("abd"), Adductor: g("add"), "Bench press": g("bench"), "Lat pulldown": g("lat"),
-    "Shoulder press": g("shoulder") ?? (g("bench") != null ? g("bench") * 0.6 : null),
-    "Pec fly / Reverse fly": g("pecdec") ?? (g("lat") != null ? g("lat") * 0.3 : null),
-    "Abdominal crunch": g("buik"), "Back extension": g("rug"), "Functional trainer": g("ft"),
-  };
-  return map[m] ?? null;
+/* Testwaarden. Sleutels: "legpress" (beide kanten), "legpress:L" / "legpress:R" (eenzijdig),
+   "ft:Chest press" (functional trainer per oefening, ook eenzijdig mogelijk: "ft:Chest press:L"). */
+const TESTKEY = { "Leg press": "legpress", "Leg extension": "legext", "Leg curl": "legcurl", Squat: "squat", Abductor: "abd", Adductor: "add",
+  "Bench press": "bench", "Shoulder press": "shoulder", "Lat pulldown": "lat", "Abdominal crunch": "buik", "Back extension": "rug", "Functional trainer": "ft" };
+function testWaarde(t, k) {
+  const g = (x) => getal(t[x]);
+  if (g(k) != null) return { v: g(k) };
+  const L = g(k + ":L"), R = g(k + ":R");
+  if (L == null && R == null) return null;
+  return { v: Math.min(...[L, R].filter((x) => x != null)), L, R, perKant: true }; // eenzijdig getest: zwakste kant is het uitgangspunt
+}
+const ftTestNamen = (t) => [...new Set(Object.keys(t || {}).map((k) => (k.match(/^ft:(.+?)(?::[LR])?$/) || [])[1]).filter(Boolean))];
+/* referentiewaarde (geschatte 1RM) per toestel; null = niet getest */
+function refInfo(m, t, variant, ftNaam) {
+  let k = m === FLY ? (variant === "pec" ? "pecfly" : "pecdec") : TESTKEY[m];
+  if (m === FT && ftNaam) { const n = ftTestNamen(t).find((x) => x.toLowerCase() === String(ftNaam).trim().toLowerCase()); if (n) k = "ft:" + n; }
+  const r = testWaarde(t, k);
+  if (r) return r;
+  if (m === "Shoulder press") { const b = testWaarde(t, "bench"); return b ? { v: b.v * 0.6 } : null; }
+  if (m === FLY && variant !== "pec") { const l = testWaarde(t, "lat"); return l ? { v: l.v * 0.3 } : null; }
+  return null;
+}
+const refFor = (m, t, variant, ftNaam) => (refInfo(m, t, variant, ftNaam) || {}).v ?? null;
+const testLabel = (k) => {
+  const [basis, naam, kant] = k.startsWith("ft:") ? ["ft", k.split(":")[1], k.split(":")[2]] : [k.split(":")[0], null, k.split(":")[1]];
+  const l = naam ? `Functional trainer: ${naam}` : ((TESTS.find(([x]) => x === basis) || [])[1] || basis);
+  return l + (kant === "L" ? " (links)" : kant === "R" ? " (rechts)" : "");
+};
+const testVolgorde = (k) => { const basis = k.startsWith("ft:") ? "ft" : k.split(":")[0]; const i = TESTS.findIndex(([x]) => x === basis); return (i < 0 ? 99 : i) * 1000 + (k.endsWith(":R") ? 2 : k.endsWith(":L") ? 1 : 0); };
+/* nieuwe testwaarden samenvoegen met de oude: per toestel vervangen (ook beide kanten <-> eenzijdig) */
+function voegTestsSamen(oud, nieuw) {
+  const uit = { ...(oud || {}) };
+  const basis = (k) => k.replace(/:[LR]$/, "");
+  const nieuweBases = new Set(Object.keys(nieuw).map(basis));
+  Object.keys(uit).forEach((k) => { if (nieuweBases.has(basis(k))) delete uit[k]; });
+  return { ...uit, ...nieuw };
 }
 const round25 = (x) => Math.max(2.5, Math.round(x / 2.5) * 2.5);
 const machineLabel = (m) => m.replace(/ ([AB]|\d+)$/, "");
@@ -628,12 +669,14 @@ function buildSession(p, sessieNr) {
     const s = inst.sets ?? p.stdSets ?? STD_SETS, r = inst.reps ?? p.stdReps ?? STD_REPS;
     let pc = startPct;
     if (p.phase === "Performance" && m === "Leg press") pc = 0.8;
-    if (p.phase === "Sport" && m === "Leg press") pc = startPct * 0.45;
     const corr = (p.corrections || {})[key] || {};
+    const ri0 = refInfo(m, p.tests || {}, inst.variant, eigen && eigen.naam) || {};
+    if (p.phase === "Sport" && m === "Leg press" && !ri0.perKant) pc = startPct * 0.45; // eenbenig trainen op een tweebenige test
     const usePct = pc * weekFactor;
     const factor = corr.factor || 1;
     const handmatig = (p.refOverride || {})[key] != null;
-    const ref = handmatig ? p.refOverride[key] : refFor(m, p.tests || {});
+    const ri = refInfo(m, p.tests || {}, inst.variant, eigen && eigen.naam) || {};
+    const ref = handmatig ? p.refOverride[key] : ri.v;
     const metGewicht = mode === "Standard" || mode === "Eccentric";
     let kgv = null;
     if (metGewicht && ref) {
@@ -646,7 +689,7 @@ function buildSession(p, sessieNr) {
       kg: kgv, weight: kgv, conc: mode === "Eccentric" && kgv ? round05(kgv * ratio) : null, ratio, speed, level,
       eigen: !!(eigen && eigen.naam), instGewijzigd: Object.keys(inst).length > 0,
       ontbreekt: (metGewicht && !kgv) || (mode === "Elastic" && !level),
-      week, ijk,
+      week, ijk, perKant: !!ri.perKant, kantL: ri.L, kantR: ri.R,
       tempo: mode === "Isokinetic" ? null : mode === "Elastic" ? "snel en veerkrachtig, zonder pauze" : TEMPO[p.phase].toLowerCase(),
       rest: inst.rest ?? p.stdRest ?? REST[p.phase], instr,
     };
@@ -742,6 +785,8 @@ const DEMO_KEY = "ftsg_demo_v1";
 const START_HASH = location.hash;
 const AUTH_TYPE = (START_HASH.match(/type=(invite|recovery)/) || [])[1] || null;
 const AUTH_FOUT = /error_code=/.test(START_HASH);
+const PIN_DOMEIN = "@smartgym.fyziototaal.nl"; // inlogaccounts zonder echt e-mailadres
+const nieuwePincode = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, "0"); };
 const sb = DEMO ? null : window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
 const PATIENT_VELDEN = ["corrections", "alerts", "history", "session", "phaseDone", "lastTraining"];
 const splits = (p) => { const { id, code, pin, ...data } = p; return { id, code, data }; };
@@ -765,9 +810,57 @@ const store = {
     if (error) throw error;
   },
 
-  async fysioSessie() { if (DEMO) return { id: "demo", email: "demo@fyziototaal.nl" }; const { data } = await sb.auth.getSession(); return data.session ? data.session.user : null; },
-  async fysioLogin(email, pw) { if (DEMO) return; const { error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error; },
-  async fysioUit() { if (!DEMO) await sb.auth.signOut(); },
+  async fysioSessie() { if (DEMO) return veilig.lees("ftsg_demo_fysio", null); const { data } = await sb.auth.getSession(); return data.session ? data.session.user : null; },
+  // Inloggen met naam + pincode (Edge Function "sg-fysio" controleert de pincode in de database)
+  async fysioNamen() {
+    if (DEMO) return (await store.medewerkers()).filter((c) => c.heeft_pin).map((c) => ({ id: c.id, naam: c.naam }));
+    const { data, error } = await sb.rpc("sg_fysio_namen"); if (error) throw error; return data || [];
+  },
+  async fysioPinLogin(id, pin) {
+    if (DEMO) {
+      const c = (await store.medewerkers()).find((x) => x.id === id);
+      if (!c || c.pin !== pin) throw new Error("fout");
+      veilig.schrijf("ftsg_demo_fysio", { id: c.id, email: c.email }); return { moet_wijzigen: !!c.moet_wijzigen };
+    }
+    const { data, error } = await sb.functions.invoke("sg-fysio", { body: { actie: "login", id, pin } });
+    if (error) { let m = error.message; try { const j = await error.context.json(); m = j.error || m; } catch {} throw new Error(m); }
+    let r = await sb.auth.verifyOtp({ token_hash: data.token_hash, type: "email" });
+    if (r.error) r = await sb.auth.verifyOtp({ token_hash: data.token_hash, type: "magiclink" });
+    if (r.error) throw r.error;
+    return { moet_wijzigen: !!data.moet_wijzigen };
+  },
+  async mijnAccount(user) {
+    const l = await store.medewerkers();
+    return l.find((c) => String(c.email).toLowerCase() === String(user.email).toLowerCase()) || null;
+  },
+  async pinWijzigen(pin) {
+    if (DEMO) { veilig.schrijf("ftsg_demo_collegas", (await store.medewerkers()).map((c) => (c.email === (veilig.lees("ftsg_demo_fysio", {}) || {}).email ? { ...c, pin, heeft_pin: true, moet_wijzigen: false } : c))); return; }
+    const { error } = await sb.rpc("sg_fysio_pin_wijzigen", { p_nieuw: pin }); if (error) throw error;
+  },
+  async startPin(email, pin) {
+    if (DEMO) { veilig.schrijf("ftsg_demo_collegas", (await store.medewerkers()).map((c) => (c.email === email ? { ...c, pin, heeft_pin: true, moet_wijzigen: true } : c))); return; }
+    const { error } = await sb.rpc("sg_fysio_startpin", { p_email: email, p_pin: pin }); if (error) throw error;
+  },
+  async adminZetten(email, v) {
+    if (DEMO) { veilig.schrijf("ftsg_demo_collegas", (await store.medewerkers()).map((c) => (c.email === email ? { ...c, admin: v } : c))); return; }
+    const { error } = await sb.rpc("sg_fysio_admin_zetten", { p_email: email, p_admin: v }); if (error) throw error;
+  },
+  async collegaToevoegen(naam) {
+    const slug = naam.trim().toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "") || "collega";
+    const email = `${slug}.${Math.random().toString(36).slice(2, 6)}${PIN_DOMEIN}`;
+    if (DEMO) { veilig.schrijf("ftsg_demo_collegas", [...(await store.medewerkers()), { id: "d" + Date.now(), email, naam: naam.trim() }].sort((a, b) => a.naam.localeCompare(b.naam))); return email; }
+    const { error } = await sb.from("sg_medewerkers").insert({ email, naam: naam.trim() }); if (error) throw error;
+    return email;
+  },
+  async fysioLogin(email, pw) { if (DEMO) return; const { error } = await sb.auth.signInWithPassword({ email: email.trim().toLowerCase(), password: pw }); if (error) throw error; },
+  // Collega uitnodigen: via de Edge Function "sg-uitnodigen" (alleen voor ingelogde medewerkers)
+  async collegaUitnodigen(email) {
+    if (DEMO) return;
+    const { data, error } = await sb.functions.invoke("sg-uitnodigen", { body: { email: email.trim().toLowerCase(), redirectTo: location.origin + location.pathname } });
+    if (error) { let m = error.message; try { const j = await error.context.json(); m = j.error || m; } catch {} throw new Error(m); }
+    if (data && data.error) throw new Error(data.error);
+  },
+  async fysioUit() { if (DEMO) veilig.schrijf("ftsg_demo_fysio", null); else await sb.auth.signOut(); },
   // lijst van collega's: iedereen die ooit in het fysio-dashboard is ingelogd
   // Collega's: handmatig toegevoegd door het team, en automatisch iedereen die inlogt
   async meldAan(user) {
@@ -779,8 +872,12 @@ const store = {
     } catch {}
   },
   async medewerkers() {
-    if (DEMO) return veilig.lees("ftsg_demo_collegas", [{ email: "demo@fyziototaal.nl", naam: "Demo" }, { email: "collega@fyziototaal.nl", naam: "Collega" }]);
-    try { const { data, error } = await sb.from("sg_medewerkers").select("id, email, naam").order("naam"); return error ? [] : data; } catch { return []; }
+    if (DEMO) return veilig.lees("ftsg_demo_collegas", [{ id: "d1", email: "demo@fyziototaal.nl", naam: "Demo", admin: true, heeft_pin: true, pin: "000000", moet_wijzigen: false }, { id: "d2", email: "collega@fyziototaal.nl", naam: "Collega", heeft_pin: true, pin: "111111", moet_wijzigen: true }]);
+    try {
+      let r = await sb.from("sg_medewerkers").select("id, email, naam, admin, heeft_pin, moet_wijzigen").order("naam");
+      if (r.error) r = await sb.from("sg_medewerkers").select("id, email, naam").order("naam"); // SQL-update nog niet uitgevoerd
+      return r.error ? [] : r.data;
+    } catch { return []; }
   },
   async collegaOpslaan(c) {
     c = { naam: c.naam.trim(), email: c.email.trim().toLowerCase() };
@@ -791,8 +888,12 @@ const store = {
   },
   async collegaVerwijderen(email) {
     if (DEMO) { veilig.schrijf("ftsg_demo_collegas", (await store.medewerkers()).filter((x) => x.email !== email)); return; }
-    const { error } = await sb.from("sg_medewerkers").delete().eq("email", email);
-    if (error) throw error;
+    // via de Edge Function, zodat ook het inlogaccount verdwijnt
+    const { data, error } = await sb.functions.invoke("sg-fysio", { body: { actie: "verwijder", email } });
+    if (!error && !(data && data.error)) return;
+    let m = error ? error.message : data.error; try { const j = await error.context.json(); m = j.error || m; } catch {}
+    if (!/Failed to send|not found|404/i.test(m)) throw new Error(m);
+    const r = await sb.from("sg_medewerkers").delete().eq("email", email); if (r.error) throw r.error;
   },
   async wachtwoordZetten(pw) { const { error } = await sb.auth.updateUser({ password: pw }); if (error) throw error; },
   async wachtwoordVergeten(email) { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (error) throw error; },
@@ -975,7 +1076,7 @@ function PatientOmgeving({ sessie, setSessie, uitloggen }) {
         {tab === "voortgang" && <Voortgang p={p} />}
         {tab === "uitleg" && <Uitleg />}
       </main>
-      <Voet />
+      <div className="metbar"><Voet /></div>
       <nav className="tabbar geenprint">
         {[["vandaag", "🏋️", "Vandaag"], ["voortgang", "📈", "Voortgang"], ["uitleg", "💡", "Uitleg"]].map(([k, ic, l]) => (
           <button key={k} className={tab === k ? "aan" : ""} onClick={() => { setTab(k); window.scrollTo(0, 0); }}><span className="ic">{ic}</span>{l}</button>
@@ -986,43 +1087,111 @@ function PatientOmgeving({ sessie, setSessie, uitloggen }) {
 }
 
 /* ---------- Collega's beheren (voor behandelaar-keuzes) ---------- */
-function CollegasBeheer({ lijst, sluit, ververs }) {
-  const [naam, setNaam] = useState(""); const [email, setEmail] = useState(""); const [fout, setFout] = useState("");
-  const voegToe = async () => {
-    setFout("");
-    if (!naam.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) { setFout("Vul een naam en een geldig e-mailadres in."); return; }
-    try { await store.collegaOpslaan({ naam, email }); setNaam(""); setEmail(""); ververs(); } catch (e) { setFout("Opslaan mislukt: " + (e.message || e)); }
+function CollegasBeheer({ user, lijst, sluit, ververs }) {
+  const [naam, setNaam] = useState(""); const [fout, setFout] = useState(""); const [pinInfo, setPinInfo] = useState(null); const [eigenPin, setEigenPin] = useState(false);
+  const ik = lijst.find((c) => String(c.email).toLowerCase() === String(user.email).toLowerCase());
+  const isAdmin = !!(ik && ik.admin);
+  const toonFout = (e, wat) => { const m = String((e && e.message) || e); setFout(/function|schema cache|does not exist|column/i.test(m) ? "Dit werkt nog niet: voer eerst de SQL-update 'pincode-collegas' uit in Supabase." : /Alleen beheerders/i.test(m) ? "Alleen beheerders (Lonneke, Lars en Rob) kunnen dit." : `${wat} mislukt: ${m}`); };
+  const geefPin = async (c) => {
+    setFout(""); setPinInfo(null);
+    if (c.heeft_pin && !confirm(`${c.naam} een nieuwe pincode geven? De oude pincode werkt dan niet meer.`)) return;
+    const pin = nieuwePincode();
+    try { await store.startPin(c.email, pin); setPinInfo({ naam: c.naam, pin }); ververs(); } catch (e) { toonFout(e, "Pincode geven"); }
   };
+  const voegToe = async () => {
+    setFout(""); setPinInfo(null);
+    const n = naam.trim(); if (!n) { setFout("Vul een naam in."); return; }
+    if (lijst.some((c) => String(c.naam || "").toLowerCase() === n.toLowerCase())) { setFout(`Er is al een collega met de naam ${n}. Maak de naam uniek, bv. met een achternaam-letter.`); return; }
+    try { const email = await store.collegaToevoegen(n); const pin = nieuwePincode(); await store.startPin(email, pin); setPinInfo({ naam: n, pin }); setNaam(""); ververs(); } catch (e) { toonFout(e, "Toevoegen"); }
+  };
+  const verwijder = async (c) => {
+    setFout("");
+    if (!confirm(`${c.naam} verwijderen? ${c.naam} kan daarna niet meer inloggen. Patiënten van ${c.naam} blijven gewoon bestaan.`)) return;
+    try { await store.collegaVerwijderen(c.email); ververs(); } catch (e) { toonFout(e, "Verwijderen"); }
+  };
+  const zetAdmin = async (c, v) => { setFout(""); try { await store.adminZetten(c.email, v); ververs(); } catch (e) { toonFout(e, "Wijzigen"); } };
   return (
     <section className="kaart fade">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
         <h2>Collega's</h2>
         <button className="knop2 sm" onClick={sluit}>Sluiten</button>
       </div>
-      <p className="klein" style={{ marginTop: 0 }}>Deze collega's kun je kiezen als behandelaar, bij het invoeren van een test en bij het overdragen van een patiënt. Gebruik hetzelfde e-mailadres als waarmee de collega inlogt. Wie inlogt, komt hier ook automatisch bij.</p>
+      <p className="klein" style={{ marginTop: 0 }}>Collega's loggen in door hun naam te kiezen en hun pincode in te vullen. {isAdmin ? "Voeg je een collega toe, dan krijg je een startpincode om door te geven. Bij de eerste keer inloggen kiest de collega zelf een nieuwe." : "Alleen Lonneke, Lars en Rob kunnen collega's toevoegen, verwijderen of een nieuwe pincode geven."}</p>
+      <button className="knop2 sm" style={{ marginBottom: 10 }} onClick={() => setEigenPin(!eigenPin)}>{eigenPin ? "Annuleren" : "Mijn pincode wijzigen"}</button>
+      {eigenPin && <PincodeForm klaar={() => { setEigenPin(false); setPinInfo(null); setFout(""); ververs(); }} />}
+      {pinInfo && (
+        <div className="melding" style={{ marginTop: 6 }}>
+          Startpincode voor <b>{pinInfo.naam}</b>:
+          <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: "4px", margin: "6px 0" }}>{pinInfo.pin.slice(0, 3)} {pinInfo.pin.slice(3)}</div>
+          Geef deze door aan {pinInfo.naam}. Bij de eerste keer inloggen kiest {pinInfo.naam} zelf een nieuwe pincode. Je ziet deze pincode hierna niet meer.
+        </div>
+      )}
       <div className="collega-lijst">
         {lijst.length === 0 && <p className="klein">Nog geen collega's.</p>}
-        {lijst.map((c) => (
-          <div key={c.email} className="collega-rij">
-            <span><b>{c.naam || naamUitEmail(c.email)}</b> <span className="klein">{c.email}</span></span>
-            <button className="link" style={{ fontSize: 13 }} onClick={async () => { const n = prompt("Naam van deze collega:", c.naam || ""); if (n && n.trim()) { await store.collegaOpslaan({ naam: n, email: c.email }); ververs(); } }}>Naam wijzigen</button>
-            <button className="link" style={{ fontSize: 13, color: "var(--rood)" }} onClick={async () => { if (confirm(`${c.naam || c.email} uit de lijst halen? Patiënten van deze collega blijven gewoon bestaan.`)) { await store.collegaVerwijderen(c.email); ververs(); } }}>Verwijderen</button>
-          </div>
-        ))}
+        {lijst.map((c) => {
+          const zelf = ik && c.email === ik.email;
+          return (
+            <div key={c.email} className="collega-rij">
+              <span><b>{c.naam || naamUitEmail(c.email)}</b>{zelf && <span className="klein"> (jij)</span>} {c.admin && <span className="tag" style={{ marginLeft: 4 }}>beheerder</span>} {"heeft_pin" in c && !c.heeft_pin && <span className="klein" style={{ color: "var(--rood)" }}>nog geen pincode</span>}{!String(c.email).endsWith(PIN_DOMEIN) && <span className="klein"> {c.email}</span>}</span>
+              {isAdmin && <button className="link" style={{ fontSize: 13 }} onClick={() => geefPin(c)}>{c.heeft_pin ? "Nieuwe pincode" : "Pincode geven"}</button>}
+              <button className="link" style={{ fontSize: 13 }} onClick={async () => { const n = prompt("Naam van deze collega:", c.naam || ""); if (n && n.trim()) { await store.collegaOpslaan({ naam: n, email: c.email }); ververs(); } }}>Naam wijzigen</button>
+              {isAdmin && !zelf && <button className="link" style={{ fontSize: 13 }} onClick={() => zetAdmin(c, !c.admin)}>{c.admin ? "Geen beheerder meer" : "Beheerder maken"}</button>}
+              {isAdmin && !zelf && <button className="link" style={{ fontSize: 13, color: "var(--rood)" }} onClick={() => verwijder(c)}>Verwijderen</button>}
+            </div>
+          );
+        })}
       </div>
-      <div className="rij" style={{ marginTop: 12, alignItems: "end" }}>
-        <label className="veld">Naam<input value={naam} onChange={(e) => setNaam(e.target.value)} placeholder="bv. Jesper" /></label>
-        <label className="veld">E-mailadres<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="naam@fyziototaal.nl" onKeyDown={(e) => e.key === "Enter" && voegToe()} /></label>
-        <button className="knop sm" style={{ height: 46 }} onClick={voegToe}>Toevoegen</button>
-      </div>
+      {isAdmin && (
+        <div className="rij" style={{ marginTop: 12, alignItems: "end" }}>
+          <label className="veld">Nieuwe collega<input value={naam} onChange={(e) => setNaam(e.target.value)} placeholder="bv. Jesper" onKeyDown={(e) => e.key === "Enter" && voegToe()} /></label>
+          <button className="knop sm" style={{ height: 46 }} onClick={voegToe}>Toevoegen</button>
+        </div>
+      )}
       {fout && <div className="melding fout" style={{ marginTop: 10 }}>{fout}</div>}
     </section>
   );
 }
 
+/* Pincode kiezen of wijzigen (6 cijfers) */
+function PincodeForm({ klaar, knopTekst = "Pincode opslaan" }) {
+  const [p1, setP1] = useState(""); const [p2, setP2] = useState(""); const [fout, setFout] = useState(""); const [bezig, setBezig] = useState(false);
+  const schoon = (v) => v.replace(/\D/g, "").slice(0, 6);
+  const zwak = /^(\d)\1{5}$/.test(p1) || ["123456", "654321", "012345", "123123"].includes(p1);
+  const ok = /^\d{6}$/.test(p1) && p1 === p2 && !zwak;
+  const zet = async () => { setBezig(true); setFout(""); try { await store.pinWijzigen(p1); klaar(); } catch (e) { setFout("Opslaan mislukt: " + (e.message || "probeer het opnieuw")); } setBezig(false); };
+  return (
+    <div style={{ display: "grid", gap: 12, marginBottom: 12 }}>
+      <div className="rij">
+        <label className="veld">Nieuwe pincode<input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={p1} onChange={(e) => setP1(schoon(e.target.value))} placeholder="6 cijfers" /></label>
+        <label className="veld">Herhaal pincode<input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={p2} onChange={(e) => setP2(schoon(e.target.value))} onKeyDown={(e) => e.key === "Enter" && ok && zet()} /></label>
+      </div>
+      {zwak && <div className="klein" style={{ color: "var(--rood)" }}>Deze pincode is te makkelijk te raden. Kies een andere.</div>}
+      {p2.length === 6 && p1 !== p2 && <div className="klein" style={{ color: "var(--rood)" }}>De pincodes zijn niet gelijk.</div>}
+      {fout && <div className="melding fout" style={{ margin: 0 }}>{fout}</div>}
+      <button className="knop" disabled={!ok || bezig} onClick={zet}>{knopTekst}</button>
+    </div>
+  );
+}
+
+function PincodeKiezen({ klaar }) {
+  return (
+    <>
+      <Kop titel="SmartGym · Fysio" sub="Alleen voor medewerkers van Fyzio Totaal" smal />
+      <main className="inhoud wrap smal fade">
+        <div className="kaart">
+          <h2>Kies je eigen pincode</h2>
+          <p className="klein" style={{ marginTop: 0 }}>Je bent ingelogd met een startpincode. Kies nu een eigen pincode van 6 cijfers. Daarmee log je voortaan in.</p>
+          <PincodeForm klaar={klaar} knopTekst="Opslaan en verder" />
+        </div>
+      </main>
+      <Voet />
+    </>
+  );
+}
+
 /* ---------- Behandelaar (eigenaar) van een patiënt ---------- */
 const naamUitEmail = (e) => { const d = String(e || "").split("@")[0].split(/[._-]/)[0]; return d ? d.charAt(0).toUpperCase() + d.slice(1) : "Onbekend"; };
-const alsBehandelaar = (user) => ({ id: user.id, email: user.email, naam: naamUitEmail(user.email) });
+const alsBehandelaar = (user) => ({ id: user.id, email: user.email, naam: user.naam || naamUitEmail(user.email) });
 const isVanMij = (p, user) => !!(p.eigenaar && user && ((p.eigenaar.id && p.eigenaar.id === user.id) || String(p.eigenaar.email || "").toLowerCase() === String(user.email || "").toLowerCase()));
 
 /* ---------- Tegels in de stijl van het toestelscherm ---------- */
@@ -1278,8 +1447,24 @@ function Oefening({ p, ex, nr, totaal, start, terug, bewaar }) {
   const groot = { fontSize: "clamp(56px,16vw,96px)", lineHeight: 1, fontWeight: 800, color: "var(--paars)", letterSpacing: "-1px" };
   const tikSet = (i) => { const n = i + 1 === gedaan ? i : i + 1; setGedaan(n); if (n > gedaan && n < ex.sets) setRust(ex.rest); };
 
+  const [lampje, setLampje] = useState(true);
+
   return (
     <div className="fade">
+      {lampje && ReactDOM.createPortal(
+        <div className="lampje-bg" role="dialog" aria-modal="true">
+          <div className="lampje-doos">
+            <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: ".5px", textTransform: "uppercase", color: "var(--cyaan)", marginBottom: 6 }}>Let op</div>
+            <h2 style={{ margin: "0 0 12px", fontSize: 22, lineHeight: 1.25 }}>Wacht tot het lampje groen is</h2>
+            <div className="lampjes">
+              <div><span className="lamp blauw" />Blauw: wachten</div>
+              <div><span className="lamp groen" />Groen: duwen</div>
+            </div>
+            <p style={{ margin: "0 0 18px", fontSize: 15, lineHeight: 1.5 }}>Zet pas kracht als het licht van het toestel <b>groen</b> is. Is het nog blauw? Wacht dan even. Anders kan het toestel kapotgaan.</p>
+            <button className="knop" style={{ width: "100%" }} onClick={() => setLampje(false)}>Begrepen</button>
+          </div>
+        </div>, document.body
+      )}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
         <button className="knop2 sm" onClick={terug}>← Overzicht</button>
         <span className="klein">Oefening {nr} van {totaal}</span>
@@ -1304,9 +1489,10 @@ function Oefening({ p, ex, nr, totaal, start, terug, bewaar }) {
         </div>
         <div className="cijfers">
           <Tegel icoon="sets" label="Sets" waarde={ex.sets} />
-          <Tegel icoon="herh" label={ex.toestel === "Leg press" && p.phase === "Sport" ? "Herh. per been" : "Herhalingen"} waarde={ex.reps} />
+          <Tegel icoon="herh" label={ex.perKant ? "Herh. per kant" : ex.toestel === "Leg press" && p.phase === "Sport" ? "Herh. per been" : "Herhalingen"} waarde={ex.reps} />
           <Tegel icoon="rust" label="Rust" waarde={ex.rest} eenheid="sec" />
         </div>
+        {ex.perKant && <p className="notitie" style={{ margin: "14px 0 0" }}>Deze oefening doe je met één {["Leg press", "Leg extension", "Leg curl", "Squat", "Abductor", "Adductor"].includes(ex.toestel) ? "been" : "arm"} tegelijk: eerst alle sets links, dan rechts, met hetzelfde gewicht.</p>}
         <p style={{ margin: "14px 0 4px" }}>{ex.instr}</p>
         {ex.tempo && <p className="klein" style={{ margin: 0 }}>Tempo: {ex.tempo}.</p>}
       </div>
@@ -1371,7 +1557,7 @@ function Oefening({ p, ex, nr, totaal, start, terug, bewaar }) {
 
 function TestBalken({ p }) {
   const th = (p.testHistory || []).slice(-2);
-  const rijen = TESTS.filter(([k]) => th.some((t) => getal(t.tests[k]) != null));
+  const rijen = [...new Set(th.flatMap((t) => Object.keys(t.tests || {})))].filter((k) => th.some((t) => getal(t.tests[k]) != null)).sort((a, b) => testVolgorde(a) - testVolgorde(b)).map((k) => [k, testLabel(k)]);
   if (!th.length || !rijen.length) return <p className="klein">Nog geen testgegevens.</p>;
   const max = Math.max(1, ...rijen.flatMap(([k]) => th.map((t) => getal(t.tests[k]) || 0)));
   return (
@@ -1543,6 +1729,13 @@ function FysioApp() {
   const [moetWachtwoord, setMoetWachtwoord] = useState(!DEMO && !!AUTH_TYPE);
   const [modus, setModus] = useState(null);
   const [startSel, setStartSel] = useState(null);
+  const [account, setAccount] = useState(undefined);
+  const [moetPin, setMoetPin] = useState(false);
+  useEffect(() => {
+    if (!user) { setAccount(undefined); return; }
+    store.mijnAccount(user).then((a) => { setAccount(a); if (a && a.heeft_pin && a.moet_wijzigen) setMoetPin(true); }).catch(() => setAccount(null));
+  }, [user && user.id]);
+  const ik = useMemo(() => (user ? { ...user, naam: (account && account.naam) || naamUitEmail(user.email), admin: !!(account && account.admin) } : user), [user, account]);
   useEffect(() => {
     if (DEMO) { store.fysioSessie().then(setUser); return; }
     // wacht tot Supabase een eventuele uitnodigingslink heeft verwerkt
@@ -1553,13 +1746,14 @@ function FysioApp() {
     store.fysioSessie().then((u) => setUser((x) => (x === undefined ? u : x)));
     return () => data.subscription.unsubscribe();
   }, []);
-  if (user === undefined) return <><Kop titel="SmartGym" sub="Fysio" /><div className="inhoud wrap klein">Laden…</div><Voet /></>;
+  if (user === undefined || (user && account === undefined)) return <><Kop titel="SmartGym" sub="Fysio" /><div className="inhoud wrap klein">Laden…</div><Voet /></>;
   if (user && moetWachtwoord) return <WachtwoordKiezen nieuw={AUTH_TYPE === "invite"} klaar={() => { history.replaceState(null, "", location.pathname + "#fysio"); setMoetWachtwoord(false); }} />;
-  if (!user) return <FysioLogin linkVerlopen={AUTH_FOUT} onLogin={() => store.fysioSessie().then(setUser)} />;
-  const uit = async () => { await store.fysioUit(); if (DEMO) location.hash = ""; else setUser(null); };
+  if (!user) return <FysioLogin linkVerlopen={AUTH_FOUT} onLogin={(r) => { if (r && r.moet_wijzigen) setMoetPin(true); store.fysioSessie().then(setUser); }} />;
+  if (moetPin) return <PincodeKiezen klaar={() => { setMoetPin(false); store.mijnAccount(user).then(setAccount); }} />;
+  const uit = async () => { await store.fysioUit(); setMoetPin(false); setModus(null); setUser(null); };
   if (!modus) return <StartKeuze kies={setModus} uit={uit} />;
-  if (modus === "test") return <TestInvoer user={user} uit={uit} naarPortaal={() => setModus("portaal")} klaar={(id) => { setStartSel(id); setModus("portaal"); window.scrollTo(0, 0); }} />;
-  return <Dashboard user={user} startSel={startSel} naarTest={() => { setStartSel(null); setModus("test"); }} uit={async () => { await store.fysioUit(); if (DEMO) location.hash = ""; else setUser(null); }} />;
+  if (modus === "test") return <TestInvoer user={ik} uit={uit} naarPortaal={() => setModus("portaal")} klaar={(id) => { setStartSel(id); setModus("portaal"); window.scrollTo(0, 0); }} />;
+  return <Dashboard user={ik} startSel={startSel} naarTest={() => { setStartSel(null); setModus("test"); }} uit={uit} />;
 }
 
 function WachtwoordKiezen({ nieuw, klaar }) {
@@ -1588,10 +1782,76 @@ function WachtwoordKiezen({ nieuw, klaar }) {
 }
 
 function FysioLogin({ onLogin, linkVerlopen }) {
+  const [metMail, setMetMail] = useState(!!linkVerlopen);
+  const [namen, setNamen] = useState(null); const [laadFout, setLaadFout] = useState(false);
+  const [id, setId] = useState(() => veilig.lees("ftsg_fysio_naam", ""));
+  const [pin, setPin] = useState(""); const [bezig, setBezig] = useState(false);
+  const [fout, setFout] = useState("");
+  useEffect(() => { store.fysioNamen().then((l) => { setNamen(l); if (!l.some((x) => x.id === id)) setId(""); }).catch(() => { setNamen([]); setLaadFout(true); }); }, []);
+  const log = async () => {
+    setFout("");
+    if (!id) { setFout("Kies eerst je naam."); return; }
+    if (!/^\d{6}$/.test(pin)) { setFout("Vul je pincode van 6 cijfers in."); return; }
+    setBezig(true);
+    try { const r = await store.fysioPinLogin(id, pin); veilig.schrijf("ftsg_fysio_naam", id); onLogin(r); }
+    catch (e) {
+      const m = String((e && e.message) || "");
+      setPin("");
+      setFout(m === "fout" ? "Pincode klopt niet. Pincode kwijt? Vraag Lonneke, Lars of Rob om een nieuwe."
+        : /geblokkeerd/.test(m) ? "Te vaak een verkeerde pincode. Probeer het over 15 minuten opnieuw, of vraag Lonneke, Lars of Rob om een nieuwe pincode."
+        : /Failed to send|not found|404/i.test(m) ? "Inloggen met pincode werkt nog niet: de functie 'sg-fysio' staat nog niet in Supabase."
+        : /fetch|network/i.test(m) ? "Geen verbinding. Controleer je internet en probeer het opnieuw."
+        : "Inloggen mislukt: " + m);
+    }
+    setBezig(false);
+  };
+  if (metMail) return <FysioMailLogin onLogin={() => onLogin({})} linkVerlopen={linkVerlopen} terug={() => setMetMail(false)} />;
+  return (
+    <>
+      <Kop titel="SmartGym · Fysio" sub="Alleen voor medewerkers van Fyzio Totaal" smal />
+      <main className="inhoud wrap smal fade">
+        <div className="kaart">
+          <h2>Inloggen</h2>
+          <p className="klein" style={{ marginTop: 0 }}>Kies je naam en vul je pincode in. Je blijft daarna ingelogd op dit apparaat.</p>
+          <div style={{ display: "grid", gap: 12 }}>
+            <label className="veld">Naam
+              <select value={id} onChange={(e) => setId(e.target.value)} disabled={!namen}>
+                <option value="">{namen ? "Kies je naam" : "Laden…"}</option>
+                {(namen || []).map((n) => <option key={n.id} value={n.id}>{n.naam}</option>)}
+              </select>
+            </label>
+            <label className="veld">Pincode<input type="password" inputMode="numeric" autoComplete="current-password" maxLength={6} placeholder="••••••" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} onKeyDown={(e) => e.key === "Enter" && log()} /></label>
+            {namen && namen.length === 0 && <div className="melding" style={{ margin: 0 }}>{laadFout ? "De namenlijst kon niet geladen worden. Is de SQL-update 'pincode-collegas' al uitgevoerd?" : "Nog niemand heeft een pincode. Een beheerder logt één keer in met e-mailadres en geeft collega's een pincode via Collega's."}</div>}
+            {fout && <div className="melding fout" style={{ margin: 0 }}>{fout}</div>}
+            <button className="knop" disabled={bezig} onClick={log}>{bezig ? "Bezig…" : "Inloggen"}</button>
+            <p className="klein" style={{ textAlign: "center", margin: 0 }}>Staat je naam er niet tussen, of ben je je pincode kwijt? Vraag Lonneke, Lars of Rob.</p>
+          </div>
+        </div>
+        <p style={{ textAlign: "center", display: "flex", gap: 18, justifyContent: "center", flexWrap: "wrap" }}>
+          <a className="link" href="#">← Naar patiëntlogin</a>
+          {!DEMO && <button className="link" style={{ fontSize: 14, color: "var(--grijs)" }} onClick={() => setMetMail(true)}>Inloggen met e-mailadres</button>}
+        </p>
+      </main>
+      <Voet />
+    </>
+  );
+}
+
+function FysioMailLogin({ onLogin, linkVerlopen, terug }) {
   const [email, setEmail] = useState(""); const [pw, setPw] = useState("");
   const [fout, setFout] = useState(linkVerlopen ? "Deze link is verlopen of al gebruikt. Vraag een nieuwe uitnodiging aan of gebruik 'Wachtwoord vergeten'." : "");
   const [info, setInfo] = useState("");
-  const log = async () => { setFout(""); setInfo(""); try { await store.fysioLogin(email, pw); onLogin(); } catch { setFout("Inloggen mislukt. Controleer e-mail en wachtwoord."); } };
+  const log = async () => {
+    setFout(""); setInfo("");
+    try { await store.fysioLogin(email, pw); onLogin(); }
+    catch (e) {
+      const m = String((e && e.message) || "");
+      setFout(/not confirmed/i.test(m) ? "Je account is nog niet geactiveerd. Klik eerst op de link in de uitnodigingsmail en kies daar een wachtwoord."
+        : /invalid login/i.test(m) ? "E-mailadres of wachtwoord klopt niet. Wachtwoord kwijt? Gebruik 'Wachtwoord vergeten', of log in met je naam en pincode."
+        : /fetch|network/i.test(m) ? "Geen verbinding. Controleer je internet en probeer het opnieuw."
+        : "Inloggen mislukt: " + m);
+    }
+  };
   const vergeten = async () => {
     setFout(""); setInfo("");
     if (!email.includes("@")) { setFout("Vul eerst je e-mailadres in."); return; }
@@ -1603,9 +1863,10 @@ function FysioLogin({ onLogin, linkVerlopen }) {
       <Kop titel="SmartGym · Fysio" sub="Alleen voor medewerkers van Fyzio Totaal" smal />
       <main className="inhoud wrap smal fade">
         <div className="kaart">
-          <h2>Inloggen</h2>
+          <h2>Inloggen met e-mailadres</h2>
+          <p className="klein" style={{ marginTop: 0 }}>Alleen voor wie al een account met e-mailadres en wachtwoord heeft. Gewoon inloggen gaat met je naam en pincode.</p>
           <div style={{ display: "grid", gap: 12 }}>
-            <label className="veld">E-mailadres<input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+            <label className="veld">E-mailadres<input type="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} /></label>
             <label className="veld">Wachtwoord<input type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === "Enter" && log()} /></label>
             {fout && <div className="melding fout" style={{ margin: 0 }}>{fout}</div>}
             {info && <div className="melding" style={{ margin: 0 }}>{info}</div>}
@@ -1613,7 +1874,7 @@ function FysioLogin({ onLogin, linkVerlopen }) {
             {!DEMO && <button className="link" onClick={vergeten} style={{ justifySelf: "center" }}>Wachtwoord vergeten?</button>}
           </div>
         </div>
-        <p style={{ textAlign: "center" }}><a className="link" href="#">← Naar patiëntlogin</a></p>
+        <p style={{ textAlign: "center" }}><button className="link" onClick={terug}>← Inloggen met pincode</button></p>
       </main>
       <Voet />
     </>
@@ -1651,7 +1912,7 @@ function Dashboard({ user, uit, startSel, naarTest }) {
   return (
     <>
       <Kop titel="SmartGym · Fysio-dashboard" sub={<span className="pil">🔒 Alleen voor intern gebruik</span>}
-        rechts={<><button className="kopknop" onClick={naarTest}>Test invoeren</button><a className="kopknop" href="#" style={{ textDecoration: "none" }} onClick={(e) => { if (!DEMO) { e.preventDefault(); window.open(location.pathname, "_blank"); } }}>Patiëntweergave</a><button className="kopknop" onClick={uit}>{DEMO ? "Sluiten" : "Uitloggen"}</button></>} />
+        rechts={<><button className="kopknop" onClick={naarTest}>Test invoeren</button><a className="kopknop" href="#" style={{ textDecoration: "none" }} onClick={(e) => { if (!DEMO) { e.preventDefault(); window.open(location.pathname, "_blank"); } }}>Patiëntweergave</a><button className="kopknop" onClick={uit}>Uitloggen</button></>} />
       <main className="inhoud wrap fade">
         {DEMO && <div className="melding let">Demomodus: alle gegevens staan alleen in deze browser. Vul de Supabase-gegevens in bovenin het bestand om echt te gaan werken.</div>}
         {fout && <div className="melding fout">{fout}</div>}
@@ -1676,7 +1937,7 @@ function Dashboard({ user, uit, startSel, naarTest }) {
                 <button className="knop sm" onClick={() => setNieuw(true)}>+ Patiënt toevoegen</button>
               </div>
             </div>
-            {collegasOpen && <CollegasBeheer lijst={medewerkers} sluit={() => setCollegasOpen(false)} ververs={laadCollegas} />}
+            {collegasOpen && <CollegasBeheer user={user} lijst={medewerkers} sluit={() => setCollegasOpen(false)} ververs={laadCollegas} />}
             {uitleg && <FaseUitleg sluit={() => setUitleg(false)} />}
             {nieuw && <NieuwePatient eigenaar={alsBehandelaar(user)} codes={lijst.map((x) => x.code)} nummers={lijst.map((x) => String(x.patnr || ""))} toonUitleg={() => setUitleg(true)} annuleer={() => setNieuw(false)} bewaar={async (p, pin) => { const r = await bewaar(p); await store.zetPin(r, pin); await laad(); setNieuw(false); setSel(r.id); }} />}
             <div className="kaart" style={{ padding: 6, overflowX: "auto" }}>
@@ -1717,25 +1978,65 @@ function Dashboard({ user, uit, startSel, naarTest }) {
   );
 }
 
-/* Drie meetwaarden per toestel uit de DKN-test; het gemiddelde is de testwaarde */
+/* Drie meetwaarden per toestel uit de DKN-test; het gemiddelde is de testwaarde.
+   Per toestel kun je "links en rechts apart" aanvinken; de functional trainer kan meerdere oefeningen hebben. */
+const lsi = (L, R) => (L && R ? Math.round((Math.min(L, R) / Math.max(L, R)) * 100) : null);
+const BEEN = ["legpress", "legext", "legcurl", "squat", "abd", "add"];
+function MetingRij({ k, label, ruw, zet }) {
+  const rij = ruw[k] || [];
+  const gem = gemiddelde(rij);
+  return (
+    <div className={`meting-rij ${gem ? "gevuld" : ""}`}>
+      <span className="meting-naam">{label}</span>
+      {[0, 1, 2].map((i) => (
+        <input key={i} type="number" step="0.5" min="0" inputMode="decimal" aria-label={`${testLabel(k)} meting ${i + 1}`} placeholder="kg" value={rij[i] ?? ""} onChange={(e) => zet(k, i, e.target.value)} />
+      ))}
+      <span className="meting-gem">{gem ? `${nl(gem)} kg` : "–"}</span>
+    </div>
+  );
+}
 function TestMetingen({ ruw, setRuw }) {
+  const [een, setEen] = useState(() => Object.fromEntries(Object.keys(ruw).filter((k) => /:[LR]$/.test(k)).map((k) => [k.replace(/:[LR]$/, ""), true])));
+  const [ftNamen, setFtNamen] = useState(() => ftTestNamen(ruw));
+  const [nieuwFt, setNieuwFt] = useState("");
   const zet = (k, i, v) => { const r = { ...ruw }; const rij = [...(r[k] || ["", "", ""])]; while (rij.length < 3) rij.push(""); rij[i] = v === "" ? "" : Number(v); r[k] = rij; if (rij.every((x) => x === "" || x == null)) delete r[k]; setRuw(r); };
+  const wisselEen = (k) => {
+    const r = { ...ruw };
+    if (een[k]) { delete r[k + ":L"]; delete r[k + ":R"]; } else { delete r[k]; }
+    setRuw(r); setEen({ ...een, [k]: !een[k] });
+  };
+  const blok = (k, naam, extra) => {
+    const L = gemiddelde(ruw[k + ":L"]), R = gemiddelde(ruw[k + ":R"]);
+    return (
+      <div key={k} className="meting-blok">
+        <div className="meting-blokkop">
+          <b>{naam}</b>
+          <label className="meting-een"><input type="checkbox" checked={!!een[k]} onChange={() => wisselEen(k)} />{BEEN.includes(k) ? "1-benig (links en rechts)" : "Links en rechts apart"}</label>
+          {extra}
+        </div>
+        {een[k] ? (<>
+          <MetingRij k={k + ":L"} label="Links" ruw={ruw} zet={zet} />
+          <MetingRij k={k + ":R"} label="Rechts" ruw={ruw} zet={zet} />
+          {lsi(L, R) != null && <div className="klein meting-lsi">Verschil links-rechts: {100 - lsi(L, R)}% (zwakste kant is {lsi(L, R)}% van de sterkste)</div>}
+        </>) : <MetingRij k={k} label="" ruw={ruw} zet={zet} />}
+      </div>
+    );
+  };
+  const voegFtToe = () => { const n = nieuwFt.trim(); if (!n || ftNamen.some((x) => x.toLowerCase() === n.toLowerCase())) return; setFtNamen([...ftNamen, n]); setNieuwFt(""); };
+  const verwijderFt = (n) => { const r = { ...ruw }; ["", ":L", ":R"].forEach((x) => delete r[`ft:${n}${x}`]); setRuw(r); setFtNamen(ftNamen.filter((x) => x !== n)); };
   return (
     <div className="metingen">
-      <div className="meting-kop"><span>Toestel</span><span>Meting 1</span><span>Meting 2</span><span>Meting 3</span><span>Gemiddelde</span></div>
-      {TESTS.map(([k, l]) => {
-        const rij = ruw[k] || [];
-        const gem = gemiddelde(rij);
-        return (
-          <div key={k} className={`meting-rij ${gem ? "gevuld" : ""}`}>
-            <span className="meting-naam">{l}</span>
-            {[0, 1, 2].map((i) => (
-              <input key={i} type="number" step="0.5" min="0" inputMode="decimal" aria-label={`${l} meting ${i + 1}`} placeholder="kg" value={rij[i] ?? ""} onChange={(e) => zet(k, i, e.target.value)} />
-            ))}
-            <span className="meting-gem">{gem ? `${nl(gem)} kg` : "–"}</span>
-          </div>
-        );
-      })}
+      <div className="meting-kop"><span></span><span>Meting 1</span><span>Meting 2</span><span>Meting 3</span><span>Gemiddelde</span></div>
+      {TESTS.filter(([k]) => k !== "ft").map(([k, l]) => blok(k, l))}
+      <div className="meting-blok">
+        <div className="meting-blokkop"><b>Functional trainer</b><span className="klein">Voeg per geteste oefening een regel toe.</span></div>
+        {ftNamen.map((n) => blok("ft:" + n, n, <button className="link" style={{ fontSize: 13, color: "var(--rood)" }} onClick={() => verwijderFt(n)}>verwijderen</button>))}
+        <div className="ft-toevoegen">
+          <input list="ft-test-suggesties" value={nieuwFt} onChange={(e) => setNieuwFt(e.target.value)} onKeyDown={(e) => e.key === "Enter" && voegFtToe()} placeholder="Oefening, bv. Chest press" />
+          <datalist id="ft-test-suggesties">{FT_SUGGESTIES.map((x) => <option key={x} value={x} />)}</datalist>
+          <button className="knop2 sm" onClick={voegFtToe} disabled={!nieuwFt.trim()}>+ Oefening toevoegen</button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -1755,7 +2056,7 @@ function TestInvoer({ user, klaar, naarPortaal, uit }) {
   useEffect(() => { store.lijst().then(setLijst).catch(() => setFout("Laden mislukt. Controleer de verbinding.")); store.medewerkers().then(setMedewerkers); }, []);
   const gevonden = lijst && patnr.trim() ? lijst.find((p) => String(p.patnr || "") === patnr.trim()) : null;
   const tests = testsUitRuw(ruw);
-  const aantal = Object.keys(tests).length;
+  const aantal = new Set(Object.keys(tests).map((k) => k.replace(/:[LR]$/, ""))).size;
   const kan = patnr.trim() && (gevonden || naam.trim()) && aantal > 0 && !bezig;
   const opslaan = async () => {
     setBezig(true); setFout("");
@@ -1764,8 +2065,9 @@ function TestInvoer({ user, klaar, naarPortaal, uit }) {
     const door = alsBehandelaar(user).naam;
     try {
       if (gevonden) {
-        const np = { ...gevonden, tests: { ...gevonden.tests, ...tests }, testRuw: { ...(gevonden.testRuw || {}), ...schoon }, refOverride: {},
-          testHistory: [...(gevonden.testHistory || []), { label: `Test ${datumNL(nu)}`, date: nu, tests: { ...gevonden.tests, ...tests }, ruw: schoon, door }] };
+        const nieuweTests = voegTestsSamen(gevonden.tests, tests);
+        const np = { ...gevonden, tests: nieuweTests, testRuw: voegTestsSamen(gevonden.testRuw, schoon), refOverride: {},
+          testHistory: [...(gevonden.testHistory || []), { label: `Test ${datumNL(nu)}`, date: nu, tests: { ...nieuweTests }, ruw: schoon, door }] };
         await store.bewaar(np); klaar(gevonden.id);
       } else {
         const pin = maakPin();
@@ -1786,7 +2088,7 @@ function TestInvoer({ user, klaar, naarPortaal, uit }) {
   return (
     <>
       <Kop titel="SmartGym · Test invoeren" sub={<span className="pil">🔒 Alleen voor intern gebruik</span>}
-        rechts={<><button className="kopknop" onClick={naarPortaal}>Naar trainingsportaal</button><button className="kopknop" onClick={uit}>{DEMO ? "Sluiten" : "Uitloggen"}</button></>} />
+        rechts={<><button className="kopknop" onClick={naarPortaal}>Naar trainingsportaal</button><button className="kopknop" onClick={uit}>Uitloggen</button></>} />
       <main className="inhoud wrap fade" style={{ maxWidth: 860 }}>
         {fout && <div className="melding fout">{fout}</div>}
         <section className="kaart">
@@ -1820,7 +2122,7 @@ function TestInvoer({ user, klaar, naarPortaal, uit }) {
 function StartKeuze({ kies, uit }) {
   return (
     <>
-      <Kop titel="SmartGym · Fysio" sub={<span className="pil">🔒 Alleen voor intern gebruik</span>} rechts={<button className="kopknop" onClick={uit}>{DEMO ? "Sluiten" : "Uitloggen"}</button>} />
+      <Kop titel="SmartGym · Fysio" sub={<span className="pil">🔒 Alleen voor intern gebruik</span>} rechts={<button className="kopknop" onClick={uit}>Uitloggen</button>} />
       <main className="inhoud wrap fade" style={{ maxWidth: 820 }}>
         <div className="titel">Wat wil je doen?</div>
         <div className="startkeuze">
@@ -2069,6 +2371,12 @@ function Trainingsgewichten({ p, bewaar }) {
     alle[ex.machine] = { ...huidig, ...wijziging };
     bewaar({ ...p, instelling: alle });
   };
+  const wisselVariant = (ex, variant) => {
+    const alle = { ...(p.instelling || {}) }; alle[ex.machine] = { ...(alle[ex.machine] || {}), variant };
+    const ro = { ...(p.refOverride || {}) }; delete ro[ex.machine];
+    const cc = { ...(p.corrections || {}) }; delete cc[ex.machine];
+    bewaar({ ...p, instelling: alle, refOverride: ro, corrections: cc });
+  };
   const herstel = (ex) => {
     const alle = { ...(p.instelling || {}) }; delete alle[ex.machine];
     const ro = { ...(p.refOverride || {}) }; delete ro[ex.machine];
@@ -2125,7 +2433,7 @@ function Trainingsgewichten({ p, bewaar }) {
                     {(ex.handmatig || ex.instGewijzigd) && <button className="link" style={{ fontSize: 12.5 }} onClick={() => herstel(ex)}>↺ terug naar voorstel</button>}
                   </div>
                   <div className="instel">
-                    {ex.toestel === FLY && <label>Oefening<select value={(p.instelling?.[ex.machine]?.variant) || "reverse"} onChange={(e) => zetInst(ex, { variant: e.target.value })}><option value="reverse">Reverse fly</option><option value="pec">Pec fly</option></select></label>}
+                    {ex.toestel === FLY && <label>Oefening<select value={(p.instelling?.[ex.machine]?.variant) || "reverse"} onChange={(e) => wisselVariant(ex, e.target.value)}><option value="reverse">Reverse fly</option><option value="pec">Pec fly</option></select></label>}
                     <label>Sets<select value={ex.sets} onChange={(e) => zetInst(ex, { sets: Number(e.target.value) })}>{SETS_OPTIES.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
                     <label>Herh.<select value={ex.reps} onChange={(e) => zetInst(ex, { reps: Number(e.target.value) })}>{REPS_OPTIES.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
                     <label>Rust<select value={ex.rest} onChange={(e) => zetInst(ex, { rest: Number(e.target.value) })}>{[...new Set([...REST_OPTIES, ex.rest])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n} s</option>)}</select></label>
@@ -2149,6 +2457,7 @@ function Trainingsgewichten({ p, bewaar }) {
                     {ex.mode === "Elastic" && <label>Level<select className={ex.level ? "" : "mis"} value={ex.level ?? ""} onChange={(e) => zetInst(ex, { level: e.target.value === "" ? null : Number(e.target.value) })}><option value="">kies…</option>{LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}</select></label>}
                   </div>
                   {ex.mode === "Eccentric" && ex.kg && <div className="klein" style={{ marginTop: 4 }}>Concentrisch {nl(ex.conc)} kg, excentrisch {nl(ex.kg)} kg</div>}
+                  {ex.perKant && <div className="klein" style={{ marginTop: 4 }}>Eenzijdig getest (links {ex.kantL != null ? nl(ex.kantL) : "–"} kg, rechts {ex.kantR != null ? nl(ex.kantR) : "–"} kg). De patiënt traint per kant, het gewicht is gebaseerd op de zwakste kant.</div>}
                   {ex.toestel === FT && <EigenOefening key={ex.machine} p={p} m={ex.machine} bewaar={bewaar} />}
                 </td></tr>
               ))}</tbody></table>
