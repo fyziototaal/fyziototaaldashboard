@@ -1,11 +1,11 @@
-<!-- APP_VERSION: 2026-12-01.1 -->
+<!-- APP_VERSION: 2026-12-07.1 -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
 <script>
 /* Versiecheck: altijd de nieuwste versie laden (moet het eerste script blijven) */
 (function () {
-  var APP_VERSION = "2026-12-01.1";
+  var APP_VERSION = "2026-12-07.1";
   window.APP_VERSION = APP_VERSION;
   try {
     var al = new URLSearchParams(location.search).has("_v");
@@ -169,6 +169,7 @@ table.t tr.klik:hover td{background:#faf6f9}
 .fasegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .faseblok{border:1px solid var(--rand);border-top:5px solid;border-radius:16px;padding:14px}
 .knoprij{display:flex;gap:8px;flex-wrap:wrap}
+.inplanknop{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;width:100%;box-sizing:border-box}
 .metingen{display:grid;gap:6px}
 .meting-kop,.meting-rij{display:grid;grid-template-columns:1.5fr repeat(3,minmax(64px,1fr)) 1fr;gap:8px;align-items:center}
 .meting-kop span{font-size:12px;font-weight:600;color:var(--grijs)}
@@ -371,6 +372,8 @@ const { useState, useEffect, useMemo } = React;
 const CONFIG = {
   SUPABASE_URL: "https://szunargvsmtzbbnmnghc.supabase.co",
   SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN6dW5hcmd2c210emJibm1uZ2hjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0Mzc5ODAsImV4cCI6MjA5NjAxMzk4MH0.LkGK2QmvcDdYgT5vRU9hPvn-sBUPVyNqH86v3R6PJ-U",
+  // Link naar het rooster in Virtuagym waar patiënten hun DKN-sportmoment inplannen. Leeg = knop wordt niet getoond.
+  VIRTUAGYM_URL: "",
 };
 const DEMO = !CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY;
 
@@ -1074,7 +1077,8 @@ function Vandaag({ sessie, zetPatient, uitloggen }) {
       <p className="klein" style={{ marginTop: 14 }}>Je training is opgeslagen. {sessieInfo(p, Math.max(1, p.session - 1)).week <= IJK_WEKEN ? "Je feedback past je volgende training automatisch aan." : "Je volgende training staat klaar."}</p>
       {p.phaseDone && <p className="notitie oranje" style={{ textAlign: "left" }}>Je hebt alle trainingen van deze fase gedaan. Je fysiotherapeut plant de hertest met je in.</p>}
       <div style={{ display: "grid", gap: 10, marginTop: 16 }}>
-        <button className="knop" onClick={() => setScherm("overzicht")}>Terug naar overzicht</button>
+        {CONFIG.VIRTUAGYM_URL && <Inplannen />}
+        <button className={CONFIG.VIRTUAGYM_URL ? "knop2" : "knop"} onClick={() => setScherm("overzicht")}>Terug naar overzicht</button>
         <button className="knop2" onClick={uitloggen}>Afmelden</button>
       </div>
     </div>
@@ -1134,8 +1138,20 @@ function Vandaag({ sessie, zetPatient, uitloggen }) {
           : <button className="knop vol" disabled={opslaan} onClick={afronden}>{opslaan ? "Bezig met opslaan…" : "Training afronden"}</button>}
         {aantal > 0 && aantal < session.length && <button className="knop2" disabled={opslaan} onClick={afronden}>Stoppen en opslaan</button>}
       </div>
+      {CONFIG.VIRTUAGYM_URL && <div style={{ marginTop: 10 }}><Inplannen compact /></div>}
       <IetsMelden sessie={sessie} zetPatient={zetPatient} />
     </div>
+  );
+}
+
+/* Doorsturen naar Virtuagym om een DKN-sportmoment in te plannen */
+function Inplannen({ compact }) {
+  if (!CONFIG.VIRTUAGYM_URL) return null;
+  return (
+    <a className={compact ? "knop2 inplanknop" : "knop vol inplanknop"} href={CONFIG.VIRTUAGYM_URL} target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3" /><path d="M8 2v4M16 2v4M3 10h18M12 14v4M10 16h4" /></svg>
+      Plan je volgende training in
+    </a>
   );
 }
 
