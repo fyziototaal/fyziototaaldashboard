@@ -1,4 +1,4 @@
-<!-- APP_VERSION: 2026-12-04.1 -->
+<!-- APP_VERSION: 2026-12-07.1 -->
 <!doctype html>
 <html lang="nl">
 <head>
@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
   // ===== Versiecheck — VERHOOG BIJ ELKE WIJZIGING (hier én in de comment op regel 1) =====
-  const APP_VERSION = "2026-12-04.1";
+  const APP_VERSION = "2026-12-07.1";
   (function(){
     function check(){
       fetch(location.pathname + "?_check=" + Date.now(), { cache: "no-store" })
@@ -393,6 +393,9 @@ const SUBKW = {
   'HHD onderste extremiteit':'hhd handheld dynamometer microfet isometrisch been onderste extremiteit',
   'HHD bovenste extremiteit':'hhd handheld dynamometer microfet isometrisch arm bovenste extremiteit',
   'Knijpkracht':'grip handknijpkracht hand',
+  'Musclemeter schouder':'musclemeter hhd handheld dynamometer schouder kracht rotator cuff schoudertest',
+  'Schouder: performance & RTS':'schouder performance rts return to sport instabiliteit werpen schoudertest',
+  'Schouder: controle':'schouder controle scapula stabiliteit schoudertest',
   'Functionele kracht onderste extremiteit':'functioneel benen been opstaan',
   'Functionele kracht bovenste extremiteit':'functioneel armen arm schouder',
   'Romp & core':'romp core rompstabiliteit buikspieren rugspieren uithouding',
@@ -418,10 +421,11 @@ const SUBKW = {
 const NB = (lvl, t) => ({lvl, t});
 // Alleen tonen bij invullen en in het dashboard, niet in de PDF of het AI-verslag
 const NBi = (lvl, t) => ({lvl, t, entryOnly:true});
-const reportMs = ms => ms.map(m => { const c = Object.assign({}, m); ['norm','normL','normR'].forEach(k => { if(c[k] && c[k].entryOnly) c[k] = null; }); return c; });
+const reportMs = ms => ms.filter(m => !m.entry).map(m => { const c = Object.assign({}, m); ['norm','normL','normR'].forEach(k => { if(c[k] && c[k].entryOnly) c[k] = null; }); return c; });
 const LSI_NORM = x => x >= 90 ? NB('good','Goed (≥90%)') : x >= 80 ? NB('warn','Matig (80–89%)') : NB('bad','Aandachtspunt (<80%)');
 
 const num  = (k,l,u,x={}) => Object.assign({k,l,u,t:'num'},x);
+const PIJN = {k:'pijn', l:'Pijn tijdens test (0–10)', u:'', t:'num', better:'laag', noLsi:true};
 // cap: maximaal aantal; daarboven wordt '>cap' vastgelegd
 // Eigen norm Fyzio Totaal voor herhalingstesten met maximum 30: 30 of meer goed, 20–29 matig, <20 aandachtspunt
 const rep30Norm = x => x >= 30 ? NB('good','Goed (30 of meer)') : x >= 20 ? NB('warn','Matig (20–29)') : NB('bad','Aandachtspunt (<20)');
@@ -563,8 +567,12 @@ const TINETTI_ITEMS = [
 /* Bronnen van de normen, getoond in de uitleg (ⓘ) */
 const SRC_FT = 'Fitheidstest Fyzio Totaal (dezelfde normen als in die tool)';
 const SRC_LSI = 'LSI ≥90%: gangbare return-to-sport-grens (o.a. Munro & Herrington)';
+const SRC_BRADLEY = 'Bradley & Pierpoint 2023, Int J Sports Phys Ther (200 mannen en 200 vrouwen, 20–59 jaar, make test, gemiddelde van 3 pogingen)';
 const SRC = {
-  grip:'Dodds e.a. 2014 (via meetinstrumentenzorg.nl: onder P10 = lage knijpkracht); EWGSOP2 ter info', heelraise:'Eigen norm Fyzio Totaal', ckcuest:'Eigen norm Fyzio Totaal', dnf:'Eigen norm Fyzio Totaal', chair30:'CDC STEADI (op basis van Rikli & Jones)',
+  mm_sch_er0:SRC_BRADLEY, mm_sch_ir0:SRC_BRADLEY, mm_sch_abd90:SRC_BRADLEY, mm_sch_er90:SRC_BRADLEY, mm_sch_ir90:SRC_BRADLEY,
+  gonio_sch:'GIRD: Rose & Noonan 2018; Zajac & Tokish 2020. Betrouwbaarheid: Kevern e.a. 2014', sch_smbt:'Redshaw 2017 (congrespresentatie, originele bron onbekend)', sch_pset:'St. Luke\'s Sports Medicine, RTS-protocol bovenste extremiteit (één kliniek)',
+  ybal_be:'Teixeira e.a. 2021; Gorman e.a. 2012 (geen harde norm)', sch_shr:'Olds e.a. 2019 (SARTS), norm nog niet geverifieerd', sch_linehops:'Olds e.a. 2019 (SARTS), norm nog niet geverifieerd', sch_claps:'Olds e.a. 2019 (SARTS), norm nog niet geverifieerd', sch_ash:'Ashworth e.a. 2018 (geen normwaarden)',
+  grip:'Dodds e.a. 2014 (via meetinstrumentenzorg.nl: onder P10 = lage knijpkracht); EWGSOP2 ter info', heelraise:'Eigen norm Fyzio Totaal', ckcuest:'Screeningsnorm MGH Sports Medicine (M >21, V >23) en Sanford Health (M 18,5, V 20,5); Teixeira e.a. 2021', dnf:'Eigen norm Fyzio Totaal', chair30:'CDC STEADI (op basis van Rikli & Jones)',
   sts5:'meetinstrumentenzorg.nl (toelichtingsformulier Timed Chair-Stand-Test); Bohannon 2006 (leeftijdsnormen)',
   slsu30:SRC_FT, brug1:SRC_FT + ' (alleen box)', sorensen:SRC_FT, sideplank:SRC_FT, plank:'Eigen norm Fyzio Totaal', dll:SRC_FT, ymca:SRC_FT, roei1000:SRC_FT, shoulderpress:SRC_FT,
   
@@ -608,18 +616,18 @@ const LIB = [
   hhd('hhd_enkel_pf','HHD enkel plantairflexoren','HHD onderste extremiteit','enkel kuit plantairflexie soleus gastrocnemius achilles',''),
   hhd('hhd_enkel_df','HHD enkel dorsaalflexoren','HHD onderste extremiteit','enkel dorsaalflexie tibialis anterior voetheffers',''),
   /* HHD bovenste extremiteit */
-  hhd('hhd_sch_exo','HHD schouder exorotatoren (0° abductie)','HHD bovenste extremiteit','schouder rotator cuff rotatorcuff exorotatie infraspinatus teres minor','zit of ruglig, elleboog 90° tegen de romp. Combineer met endorotatoren voor de ER/IR-ratio.'),
-  hhd('hhd_sch_endo','HHD schouder endorotatoren (0° abductie)','HHD bovenste extremiteit','schouder rotator cuff rotatorcuff endorotatie subscapularis','zit of ruglig, elleboog 90° tegen de romp.'),
-  hhd('hhd_sch_exo90','HHD schouder exorotatoren (90° abductie)','HHD bovenste extremiteit','schouder rotator cuff rotatorcuff exorotatie overhead werpsport','ruglig, 90° abductie, elleboog 90°.'),
-  hhd('hhd_sch_endo90','HHD schouder endorotatoren (90° abductie)','HHD bovenste extremiteit','schouder rotator cuff rotatorcuff endorotatie overhead werpsport','ruglig, 90° abductie, elleboog 90°.'),
-  hhd('hhd_sch_abd','HHD schouderabductoren','HHD bovenste extremiteit','schouder deltoideus supraspinatus abductie rotator cuff',''),
+  Object.assign(hhd('hhd_sch_exo','HHD schouder exorotatoren (0° abductie)','HHD bovenste extremiteit','schouder rotator cuff rotatorcuff exorotatie infraspinatus teres minor','zit of ruglig, elleboog 90° tegen de romp. Combineer met endorotatoren voor de ER/IR-ratio.'), {archived:true}),
+  Object.assign(hhd('hhd_sch_endo','HHD schouder endorotatoren (0° abductie)','HHD bovenste extremiteit','schouder rotator cuff rotatorcuff endorotatie subscapularis','zit of ruglig, elleboog 90° tegen de romp.'), {archived:true}),
+  Object.assign(hhd('hhd_sch_exo90','HHD schouder exorotatoren (90° abductie)','HHD bovenste extremiteit','schouder rotator cuff rotatorcuff exorotatie overhead werpsport','ruglig, 90° abductie, elleboog 90°.'), {archived:true}),
+  Object.assign(hhd('hhd_sch_endo90','HHD schouder endorotatoren (90° abductie)','HHD bovenste extremiteit','schouder rotator cuff rotatorcuff endorotatie overhead werpsport','ruglig, 90° abductie, elleboog 90°.'), {archived:true}),
+  Object.assign(hhd('hhd_sch_abd','HHD schouderabductoren','HHD bovenste extremiteit','schouder deltoideus supraspinatus abductie rotator cuff',''), {archived:true}),
   hhd('hhd_sch_flex','HHD schouderflexoren','HHD bovenste extremiteit','schouder anteflexie flexie',''),
   hhd('hhd_elb_flex','HHD elleboogflexoren','HHD bovenste extremiteit','elleboog biceps flexie arm',''),
   hhd('hhd_elb_ext','HHD elleboogextensoren','HHD bovenste extremiteit','elleboog triceps extensie arm',''),
   /* Knijpkracht */
-  {id:'grip', n:'Knijpkracht (Jamar)', d:'kracht', s:'Knijpkracht', kw:'hand pols grip jamar handknijpkracht sarcopenie kwetsbaarheid ouderen', side:true,
-    f:[num('kg','Knijpkracht','kg',{norm:gripNorm})],
-    info:'Zittend, elleboog 90°, onderarm neutraal, Jamar in stand 2. Neem per hand de beste van 3 pogingen.\nNorm (Dodds e.a. 2014, per leeftijd en geslacht): vanaf de mediaan (P50) goed, P25–P50 gemiddeld, P10–P25 matig, onder P10 aandachtspunt (lage knijpkracht). De normen zijn gebaseerd op de sterkste hand; de minder sterke hand scoort daardoor vaak iets lager.\nTer info: het afkappunt voor sarcopenie bij ouderen (EWGSOP2) is <27 kg (man) en <16 kg (vrouw).'},
+  {id:'grip', n:'Knijpkracht', d:'kracht', s:'Knijpkracht', kw:'hand pols grip jamar mat gripper handknijpkracht sarcopenie kwetsbaarheid ouderen', side:true,
+    f:[sel('var','Apparaat',['MAT gripper','Jamar']), num('kg','Knijpkracht','kg',{norm:(x, c, v) => { const n = gripNorm(x, c); return n && n.lvl !== 'grey' && v.var !== 'Jamar' ? NB(n.lvl, n.t + ' · Jamar-norm, indicatief') : n; }}), PIJN],
+    info:'Zittend, elleboog 90°, onderarm neutraal (Jamar in stand 2). Neem per hand de beste van 3 pogingen.\nLet op: de norm is gemeten met de Jamar. Met de MAT gripper is de norm alleen bij benadering bruikbaar; vergelijk vooral links met rechts en met de vorige meting.\nNorm (Dodds e.a. 2014, per leeftijd en geslacht): vanaf de mediaan (P50) goed, P25–P50 gemiddeld, P10–P25 matig, onder P10 aandachtspunt (lage knijpkracht). De normen zijn gebaseerd op de sterkste hand; de minder sterke hand scoort daardoor vaak iets lager.\nTer info: het afkappunt voor sarcopenie bij ouderen (EWGSOP2) is <27 kg (man) en <16 kg (vrouw).'},
   /* Functionele kracht OE */
   {id:'chair30', n:'30-Second Chair Stand Test', d:'kracht', s:'Functionele kracht onderste extremiteit', kw:'30-sec chair stand test opstaan stoel sit to stand beenkracht ouderen valrisico senior fitness test', f:[num('hh','Herhalingen','hh',{norm:chairNorm})],
     info:'Stoel ±43 cm, armen gekruist voor de borst. Aantal keer volledig opstaan in 30 s.\nNorm (CDC STEADI, 60+): onder gemiddeld wijst op verhoogd valrisico.'},
@@ -658,8 +666,14 @@ const LIB = [
     info:'Zittend of staand, per arm tot technisch spierfalen binnen 8–12 herhalingen. De geschatte 1RM (Brzycki) wordt gebruikt voor de LSI.\nNorm asymmetrie: verschil L/R niet groter dan 17% (dus LSI ≥83%).', lsiKey:'e1rm', lsiNorm: x => x >= 83 ? NB('good','Verschil ≤17%') : NB('warn','Verschil >17%')},
   {id:'pushup', n:'Push-up test', d:'kracht', s:'Functionele kracht bovenste extremiteit', kw:'opdrukken push up borst triceps armen', f:[sel('var','Variant',['Volledig (tenen)','Op knieën']), num('hh','Herhalingen','hh')],
     info:'Maximaal aantal correcte push-ups (borst tot vuist-hoogte boven de grond) zonder pauze.'},
-  {id:'ckcuest', n:'Closed Kinetic Chain Upper Extremity Stability Test (CKCUEST)', d:'kracht', s:'Functionele kracht bovenste extremiteit', kw:'ckcuest closed kinetic chain upper extremity stability test schouder stabiliteit werpsport push up positie', f:[num('aant','Aanrakingen (gem. 3 pogingen)','x',{norm:(x, c) => { if(!c.geslacht) return NB('grey','Vul geslacht in voor norm'); const g = c.geslacht === 'M' ? 28 : 22; return x >= g ? NB('good','Goed (≥' + g + ')') : NB('bad','Aandachtspunt (<' + g + ')'); }})],
-    info:'Push-up positie, handen 91,4 cm uit elkaar. Zo vaak mogelijk afwisselend de andere hand aantikken in 15 s. Gemiddelde van 3 pogingen.\nNorm (eigen norm Fyzio Totaal): mannen ≥28 goed, vrouwen ≥22 goed; daaronder aandachtspunt.'},
+  {id:'ckcuest', n:'Closed Kinetic Chain Upper Extremity Stability Test (CKCUEST)', d:'kracht', s:'Functionele kracht bovenste extremiteit', kw:'ckcuest closed kinetic chain upper extremity stability test schouder stabiliteit werpsport push up positie schoudertest closed chain knieën', main:'aant',
+    f:[sel('var','Uitvoering',['Standaard (handen en voeten)','Op knieën']), num('aant','Aanrakingen (gem. 3 pogingen)','x',{norm:(x, c, v) => {
+      if(v.var === 'Op knieën') return NB('grey','Geen norm voor de variant op knieën: vergelijk met de vorige meting');
+      if(!c.geslacht) return NB('grey','Vul geslacht in voor norm');
+      const [hi, mid] = c.geslacht === 'M' ? [21, 18.5] : [23, 20.5], f = x => String(x).replace('.', ',');
+      return x >= hi ? NB('good','Goed (≥' + hi + ')') : x >= mid ? NB('neutral','Gemiddeld (' + f(mid) + '–' + f(hi - 0.1) + ')') : NB('bad','Aandachtspunt (<' + f(mid) + ')'); }}), PIJN],
+    calc:(v, c) => { const a = toNum(v.aant); return a != null && c.gewicht ? [{k:'power', l:'Power score (aanrakingen × 68% lichaamsgewicht / 15)', u:'', V:a * 0.68 * c.gewicht / 15}] : []; },
+    info:'Push-up positie (standaard) of op de knieën, handen 91,4 cm uit elkaar. Zo vaak mogelijk afwisselend de andere hand aantikken in 15 s. Gemiddelde van 3 pogingen. Alleen afnemen als steunen pijnvrij is.\nNorm standaardvariant (literatuur): mannen ≥21 goed, 18,5–20 gemiddeld, <18,5 aandachtspunt; vrouwen ≥23 goed, 20,5–22 gemiddeld, <20,5 aandachtspunt. Kleinste detecteerbare verandering: circa 3 aanrakingen.\nVoor de variant op knieën zijn geen bruikbare normen: vergelijk met de eigen vorige meting.'},
   {id:'armcurl', n:'30-Second Arm Curl Test', d:'kracht', s:'Functionele kracht bovenste extremiteit', kw:'30-sec arm curl biceps arm armkracht senior fitness test ouderen', side:true, f:[num('hh','Herhalingen','hh')],
     info:'Zittend, halter 2,3 kg (vrouw) / 3,6 kg (man). Aantal volledige curls in 30 s.'},
   /* Romp & core */
@@ -783,10 +797,10 @@ const LIB = [
       return out;
     }, lsiKey:'comp',
     info:'Beste van 3 pogingen per richting. Composite score = (ant + pm + pl) / (3 × beenlengte) × 100%.\nVerschil anterieur >4 cm geldt als risicofactor.'},
-  {id:'ybal_be', n:'Y-Balance Test bovenste extremiteit', d:'bal', s:'Dynamische balans', kw:'y balance schouder bovenste extremiteit stabiliteit push up positie werpsport', side:true,
-    f:[num('med','Mediaal','cm'), num('il','Inferolateraal','cm'), num('sl','Superolateraal','cm'), num('al','Armlengte (C7–middelvinger)','cm')],
+  {id:'ybal_be', n:'Upper Quarter Y-Balance Test (UQYBT)', d:'bal', s:'Dynamische balans', kw:'y balance uqybt upper quarter schouder bovenste extremiteit stabiliteit controle push up positie werpsport schoudertest closed chain', side:true,
+    f:[sel('var','Uitvoering',['Standaard (push-up)','Op knieën','Tegen de muur']), num('med','Mediaal','cm'), num('il','Inferolateraal','cm'), num('sl','Superolateraal','cm'), num('al','Armlengte (C7–middelvinger)','cm'), PIJN],
     calc: v => { const c = {k:'comp', l:'Composite score', u:'%'}; ['L','R'].forEach(s => { const a = toNum(v.med?.[s]), b = toNum(v.il?.[s]), d = toNum(v.sl?.[s]), al = toNum(v.al?.[s]); c[s] = a!=null && b!=null && d!=null && al ? (a+b+d)/(3*al)*100 : null; }); return (c.L!=null||c.R!=null) ? [c] : []; },
-    lsiKey:'comp', info:'Push-up positie op één arm, met de andere hand in 3 richtingen reiken. Zijde = steunende arm.'},
+    lsiKey:'comp', main:'comp', info:'Push-up positie op één arm (of op de knieën of tegen de muur), met de andere hand in 3 richtingen reiken. Zijde = steunende arm. Composite = som van de 3 reikafstanden / (3 × armlengte) × 100.\nGeen harde norm: in studies circa 90–100% van de armlengte (bij zeer inactieve jonge volwassenen 62–68%). Meetfout 3–7 cm, kleinste detecteerbare verandering 8–19 cm. Kijk vooral naar links-rechts en de eigen vorige meting. De varianten op knieën en tegen de muur zijn niet vergelijkbaar met de standaard.'},
   {id:'fr', n:'Functional Reach Test', d:'bal', s:'Dynamische balans', kw:'functional reach reiken valrisico ouderen',
     f:[num('cm','Reikafstand','cm',{norm:(x, c) => {
       if(x < 15) return NB('bad','Verhoogd valrisico (<15 cm)');
@@ -881,6 +895,7 @@ const QUAL = {
   shop:{opts:Q_LINE, hint:Q_HOP_HINT}, hop90med:{opts:Q_LINE, hint:Q_HOP_HINT}, medtriple:{opts:Q_LINE, hint:Q_HOP_HINT}, thop:{opts:Q_LINE, hint:Q_HOP_HINT}, chop:{opts:Q_LINE, hint:Q_HOP_HINT}, hop6:{opts:Q_LINE, hint:Q_HOP_HINT}, sidehop:{opts:Q_LINE, hint:Q_HOP_HINT},
   slcmj:{opts:Q_LINE, hint:Q_HOP_HINT}, slsquat:{opts:Q_LINE, hint:Q_HOP_HINT}, slsq_kwal:{opts:Q_LINE, hint:Q_HOP_HINT}, dropjump:{opts:Q_LINE, hint:Q_HOP_HINT},
   sideplank_hh:{opts:Q_CORE, hint:Q_CORE_HINT},
+  sch_tplank:{opts:[['wing','Winging van de scapula','je schouderblad kwam los van je rug'],['hum','Humeruskop zakt','je schouder zakte naar voren in de kom'],['rot','Bekken en schoudergordel draaien niet tegelijk','je bekken en schouders draaiden niet als één geheel']], hint:'Let op winging van de scapula, zakken van de humeruskop en of bekken en schoudergordel tegelijk roteren.'},
   olsu:{opts:Q_LINE.concat([['bekken','Bekken zakt of kantelt','je bekken zakte of kantelde']]), hint:'Kijk naar kracht én stabiliteit: waar zit de beperkende factor?'},
   slsu30:{opts:Q_LINE.concat([['bekken','Bekken zakt of kantelt','je bekken zakte of kantelde']]), hint:'Kijk naar kracht én stabiliteit: waar zit de beperkende factor?'}
 };
@@ -902,6 +917,96 @@ function qualText(t, r, patient){
   return list(r.q.V).join(', ');
 }
 
+/* ---------- Schoudertestbatterij (basis 40–65 jaar, sport 15–30 jaar) ---------- */
+const BRADLEY = {er0:{M:[1.53,0.31], V:[1.31,0.28]}, ir0:{M:[1.76,0.49], V:[1.47,0.36]}, abd90:{M:[2.18,0.55], V:[1.76,0.44]}, er90:{M:[1.04,0.29], V:[0.92,0.25]}, ir90:{M:[1.43,0.37], V:[1.18,0.30]}};
+function mmAvg(v, s){ const a = ['p1','p2','p3'].map(k => toNum(v?.[k]?.[s])).filter(x => x != null); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; }
+function mmNorm(pos, kg, c){
+  if(!c.geslacht || !c.gewicht || !c.leeftijd) return NB('grey','Vul leeftijd, geslacht en lichaamsgewicht in voor de norm');
+  if(c.leeftijd < 18) return NB('grey','Geen norm onder 18 jaar: kijk naar de LSI');
+  const [mu, sd] = BRADLEY[pos][c.geslacht], f = c.gewicht / 9.81, gem = mu * f, lo = (mu - sd) * f, k = x => fmt(x, 'kg') + ' kg';
+  const ind = c.leeftijd >= 60 ? ' · indicatief (norm tot 59 jaar)' : pos === 'abd90' && c.leeftijd >= 50 ? ' · indicatief (abductienorm bij 50+ waarschijnlijk iets te hoog)' : '';
+  return kg >= gem ? NB('good','Goed: boven gemiddeld (≥' + k(gem) + ')' + ind) : kg >= lo ? NB('neutral','Gemiddeld: binnen de norm (' + k(lo) + '–' + k(gem) + ')' + ind) : NB('bad','Aandachtspunt: onder de norm (<' + k(lo) + ')' + ind);
+}
+const MM_INFO = 'Musclemeter hand-held, make test: de patiënt duwt 5 seconden maximaal tegen de stilstaande meter. 3 pogingen per zijde (5 s rust tussen pogingen, 30 s tussen bewegingen); de tool berekent het gemiddelde. Zijden afwisselen. Houd plaatsing, houding en tester bij vervolgmetingen gelijk.\nNorm (Bradley & Pierpoint 2023, 20–59 jaar, gemiddelde van 3 pogingen): de tool rekent de kg om naar N per kg lichaamsgewicht. Boven het gemiddelde = goed, tussen gemiddelde min 1 SD en gemiddelde = gemiddeld, daaronder (onderste circa 16%) = aandachtspunt. Vul daarvoor lichaamsgewicht, leeftijd en geslacht in. Onder 18 jaar geen norm, vanaf 60 jaar indicatief.\nMeetfout: een verandering kleiner dan circa 15–25% kan meetfout zijn. Kijk naar LSI en trend.';
+const mmTest = (id, pos, n, posTxt, kw, extra) => ({id, n, d:'kracht', s:'Musclemeter schouder', kw:'musclemeter hhd handheld dynamometer microfet isometrisch schouder schoudertest rotator cuff rotatorcuff ' + kw, side:true, main:'gem', lsiKey:'gem',
+  f:[num('p1','Poging 1','kg',{raw:true}), num('p2','Poging 2','kg',{raw:true}), num('p3','Poging 3','kg',{raw:true}), PIJN],
+  calc:(v, c) => {
+    const g = {k:'gem', l:'Kracht (gemiddelde van de pogingen)', u:'kg'}, nk = {k:'nkg', l:'Kracht per kg lichaamsgewicht', u:'N/kg', noLsi:true};
+    ['L','R'].forEach(s => { g[s] = mmAvg(v, s); nk[s] = g[s] != null && c.gewicht ? g[s] * 9.81 / c.gewicht : null; if(g[s] != null) g['norm' + s] = mmNorm(pos, g[s], c); });
+    if(g.L == null && g.R == null) return [];
+    return nk.L != null || nk.R != null ? [g, nk] : [g];
+  },
+  info:'Positie: ' + posTxt + '\n' + MM_INFO + (extra ? '\n' + extra : '')});
+const IRDOM = 'Endorotatie is aan de dominante zijde normaal sterker, dus de LSI mag daar afwijken.';
+const PERF_IDS = ['sch_shotput','ckcuest','sch_smbt'];
+const SPORTGROEP_PERF = {werp:['sch_shotput',{var:'2 kg'}], contact:['ckcuest',{var:'Standaard (handen en voeten)'}], zwem:['ckcuest',{var:'Standaard (handen en voeten)'}], alg:['ckcuest',{var:'Standaard (handen en voeten)'}]};
+const smbtNorm = (x, c, v) => {
+  if(!c.geslacht) return NB('grey','Vul geslacht in voor norm');
+  if(!((c.geslacht === 'M' && v.var === '3 kg') || (c.geslacht === 'V' && v.var === '2 kg'))) return NB('grey','Geen norm voor dit balgewicht (norm: man 3 kg, vrouw 2 kg, indicatief)');
+  const i = ' · indicatief';
+  return x >= 5.76 ? NB('good','Uitstekend (≥5,76 m)' + i) : x >= 5 ? NB('good','Goed (5,00–5,75 m)' + i) : x >= 4.25 ? NB('neutral','Gemiddeld (4,25–4,99 m)' + i) : x >= 3.5 ? NB('warn','Onder gemiddeld (3,50–4,24 m)' + i) : NB('bad','Laag (<3,50 m)' + i);
+};
+const NOG_VASTLEGGEN = '\n⚠️ Protocol nog vastleggen: duur, tempo en normwaarden zijn nog niet geverifieerd (bron: SARTS, Olds 2019). Gebruik voorlopig alleen links-rechts en de eigen vorige meting.';
+const SCH_TESTS = [
+  {id:'gonio_sch', n:'Goniometer schouder: elevatie, exo- en endorotatie (passief)', d:'mob', s:'Goniometrie', side:true,
+    kw:'goniometer goniometrie schouder rom bewegingsuitslag elevatie exorotatie endorotatie gird trom werpsport bovenhands passief schoudertest',
+    f:[sel('var','Positie exo-/endorotatie',['90° abductie','Neutrale stand (0°)']), num('elev','Elevatie','°'), num('er','Exorotatie','°'), num('ir','Endorotatie','°'), PIJN],
+    calc:(v, c) => {
+      const out = [], T = {k:'trom', l:'Totale rotatie (TROM = exo + endo)', u:'°'};
+      ['L','R'].forEach(s => { const e = toNum(v.er?.[s]), i = toNum(v.ir?.[s]); T[s] = e != null && i != null ? e + i : null; });
+      if(T.L != null || T.R != null) out.push(T);
+      const overhead = c.sportgroep === 'werp' || c.sportgroep === 'zwem', irL = toNum(v.ir?.L), irR = toNum(v.ir?.R);
+      if(overhead && v.var === '90° abductie' && irL != null && irR != null){
+        const a = c.dom === 'L' || c.dom === 'R' ? c.dom : c.zijde === 'L' || c.zijde === 'R' ? c.zijde : (irL <= irR ? 'L' : 'R'), b = a === 'L' ? 'R' : 'L';
+        const irLoss = toNum(v.ir?.[b]) - toNum(v.ir?.[a]), tromLoss = T[a] != null && T[b] != null ? T[b] - T[a] : null;
+        out.push({k:'gird', l:'IR-verlies ' + (a === 'L' ? 'links' : 'rechts') + ' t.o.v. de andere zijde (GIRD)', u:'°', V:irLoss, better:'laag',
+          norm: irLoss >= 18 && tromLoss != null && tromLoss > 5 ? NB('bad','Pathologische GIRD (IR-verlies ≥18° én TROM-verlies >5°)') : irLoss >= 20 ? NB('warn','GIRD (IR-verlies ≥20°), TROM ' + (tromLoss != null && tromLoss <= 5 ? 'gelijk: bij werpers vaak normaal' : 'onbekend')) : NB('good','Geen GIRD (IR-verlies <20°)')});
+        if(tromLoss != null) out.push({k:'tromv', l:'TROM-verlies ' + (a === 'L' ? 'links' : 'rechts'), u:'°', V:tromLoss, better:'laag'});
+      }
+      return out;
+    },
+    info:'Passief, in ruglig, schouderblad gefixeerd. Exo- en endorotatie bij 90° abductie als dat pijnvrij kan, anders in neutrale stand. Altijd als eerste testen: een beperkte mobiliteit vertekent de kracht- en stabiliteitsuitslagen. De goniometer is nauwkeurig tot circa 5°.\nGIRD (alleen bij werp-, slag- en zwemsporters, bij 90° abductie; kies de sportgroep en dominante arm in het protocol): IR-verlies van 20° of meer t.o.v. de andere zijde. Pathologisch bij IR-verlies ≥18° plus TROM-verlies >5°. IR-verlies met gelijke TROM is bij bovenhandse sporters normaal. Er is geen consensus over de exacte grens.'},
+  mmTest('mm_sch_er0', 'er0', 'Musclemeter exorotatie (neutrale stand)', 'zittend, elleboog 90° tegen de romp, onderarm neutraal.', 'exorotatie infraspinatus teres minor neutraal'),
+  mmTest('mm_sch_ir0', 'ir0', 'Musclemeter endorotatie (neutrale stand)', 'zittend, elleboog 90° tegen de romp, onderarm neutraal.', 'endorotatie subscapularis neutraal', IRDOM),
+  mmTest('mm_sch_abd90', 'abd90', 'Musclemeter abductie (90°)', 'arm in 90° abductie, meter net proximaal van de elleboog.', 'abductie deltoideus supraspinatus', 'Abductiekracht neemt af met de leeftijd; bij 50+ ligt de norm waarschijnlijk iets te hoog.'),
+  mmTest('mm_sch_er90', 'er90', 'Musclemeter exorotatie (90° abductie)', 'ruglig, 90° abductie, elleboog 90°.', 'exorotatie 90 abductie overhead werpsport bovenhands'),
+  mmTest('mm_sch_ir90', 'ir90', 'Musclemeter endorotatie (90° abductie)', 'ruglig, 90° abductie, elleboog 90°.', 'endorotatie 90 abductie overhead werpsport bovenhands', IRDOM),
+  {id:'sch_ash', n:'Athletic Shoulder Test (ASH-test, I-Y-T)', d:'kracht', s:'Musclemeter schouder', side:true, main:'i',
+    kw:'ash athletic shoulder test i y t isometrisch schouder rugby contactsport musclemeter schoudertest instabiliteit',
+    f:[num('i','I-positie (180°)','kg'), num('y','Y-positie (135°)','kg'), num('t','T-positie (90°)','kg'), PIJN],
+    info:'Buikligging, arm in 180° (I), 135° (Y) en 90° (T) abductie. Per positie 3 seconden maximaal isometrisch tegen de musclemeter, beide zijden. Noteer de beste poging.\nGeen normwaarden: gebruik links-rechts en de eigen vorige meting. Bij honkballers was de kracht in de I-positie circa 25% hoger dan in Y en T. De test is ontwikkeld op een krachtplatform; met een hand-held meter is fixatie lastiger, dus test eerst de herhaalbaarheid in de eigen praktijk.'},
+  {id:'sch_shotput', n:'Seated Single Arm Shot Put', d:'sport', s:'Schouder: performance & RTS', side:true, main:'cm', lsiKey:'cm',
+    kw:'seated single arm shot put shotput eenarmig werpen medicijnbal stoten schouder werpsport performance rts schoudertest',
+    f:[sel('var','Balgewicht',['2 kg','3 kg','Anders']), num('cm','Afstand (beste van 3)','cm'), PIJN],
+    info:'Zittend met de rug tegen de muur, één arm stoot de medicijnbal zo ver mogelijk naar voren. Beste van 3 pogingen per arm. Houd balgewicht en opstelling bij vervolgmetingen gelijk.\nGeen norm: vergelijk links met rechts (LSI ≥90%) en met de vorige meting. Betrouwbaar bij gezonde mensen en bij schouderklachten.'},
+  {id:'sch_smbt', n:'Seated Medicine Ball Throw (SMBT)', d:'sport', s:'Schouder: performance & RTS', main:'m',
+    kw:'smbt seated medicine ball throw medicijnbal borstpass tweehandig werpen schouder performance schoudertest',
+    f:[sel('var','Balgewicht',['2 kg','3 kg','Anders']), num('m','Afstand (beste van 3)','m',{norm:smbtNorm}), PIJN],
+    info:'Zittend met de rug tegen de muur, de medicijnbal met beide handen zo ver mogelijk naar voren duwen (borstpass). Beste van 3 pogingen.\nNorm (Redshaw 2017, congrespresentatie; gemeten met 2,7 kg bij mannen en 1,8 kg bij vrouwen): uitstekend ≥5,76 m, goed 5,00–5,75, gemiddeld 4,25–4,99, onder gemiddeld 3,50–4,24, laag <3,50. Met 3 kg (man) of 2 kg (vrouw) is de norm alleen indicatief: de bal is iets zwaarder dan in de norm.'},
+  {id:'sch_pset', n:'Posterior Shoulder Endurance Test (PSET)', d:'sport', s:'Schouder: performance & RTS', side:true, main:'hh', lsiKey:'hh',
+    kw:'pset posterior shoulder endurance test uithouding schouder instabiliteit rts scapula schoudertest',
+    f:[num('hh','Herhalingen','hh',{norm:x => x >= 25 ? NB('good','Goed: voldoende voor terugkeer naar sport (≥25)') : x >= 21 ? NB('neutral','Gemiddeld: voldoende voor terugkeer naar training (21–24)') : NB('bad','Aandachtspunt (<21)')}), PIJN],
+    calc:(v, c) => c.gewicht ? [{k:'gew', l:'Te gebruiken gewicht (2% lichaamsgewicht)', u:'kg', V:c.gewicht * 0.02, entry:true}] : [],
+    info:'Buikligging, gewicht 2% van het lichaamsgewicht (de tool rekent het uit zodra het lichaamsgewicht is ingevuld). Aantal herhalingen.\nNorm (één kliniek, St. Luke\'s): ≥25 voor terugkeer naar sport, ≥21 voor terugkeer naar training.' + NOG_VASTLEGGEN},
+  {id:'sch_shr', n:'Side Hold Rotations', d:'sport', s:'Schouder: performance & RTS', side:true, main:'hh', lsiKey:'hh',
+    kw:'side hold rotations zijsteun rotaties sarts closed chain schouder instabiliteit rts schoudertest',
+    f:[num('hh','Herhalingen','hh'), PIJN],
+    info:'Zijsteun op een gestrekte arm, schouder in horizontale abductie. Het lichaam roteert naar horizontale adductie en terug. Beide zijden, aantal herhalingen. Vraagt oefening vooraf.' + NOG_VASTLEGGEN},
+  {id:'sch_linehops', n:'Line Hops (bovenste extremiteit)', d:'sport', s:'Schouder: performance & RTS', main:'aant',
+    kw:'line hops sarts closed chain push up springen handen schouder instabiliteit posterieur rts schoudertest',
+    f:[num('aant','Aantal sprongen','x'), PIJN],
+    info:'Push-up positie, met de handen over een lijn heen en weer springen. Aantal sprongen.' + NOG_VASTLEGGEN},
+  {id:'sch_claps', n:'Push-Up Claps', d:'sport', s:'Schouder: performance & RTS', main:'aant',
+    kw:'push-up claps klap opdrukken plyometrie sarts schouder instabiliteit contactsport rts schoudertest',
+    f:[num('aant','Aantal claps','x'), PIJN],
+    info:'Explosief opdrukken met een klap tussen de herhalingen. Aantal claps. Vraagt oefening vooraf.' + NOG_VASTLEGGEN},
+  {id:'sch_tplank', n:'T-plank (controle)', d:'bal', s:'Schouder: controle', side:true,
+    kw:'t-plank t plank controle scapula winging schoudergordel core schouder schoudertest',
+    f:[sel('score','Beoordeling',['Goed','Matig','Slecht']), PIJN],
+    info:'Vanuit de plank langzaam 5 keer per kant draaien naar zijsteun (T). Let op winging van de scapula, zakken van de humeruskop en of bekken en schoudergordel tegelijk roteren. Zijde = steunende arm.\nGeen gevalideerde afkapwaarden.'}
+];
+LIB.push(...SCH_TESTS);
+
 /* Vaste testprotocollen. tests: [test-id, vooringevulde waarden] in de volgorde van het protocol */
 const PROTOCOLS = [
   {id:'pc_oe', n:'Performance check OE', sub:'Jeugd (<18) met klachten onderste extremiteit en/of rug',
@@ -910,6 +1015,24 @@ const PROTOCOLS = [
    fields:[{k:'voorkeur', l:'Voorkeursbeen', t:'sel', opts:[['','—'],['L','Links'],['R','Rechts']]}, {k:'sport', l:'Sport / positie', t:'text', ph:'bijv. voetbal, verdediger'}],
    concl:[{k:'kwantiteit', l:'Kwantiteit', ph:'Wat valt op in de scores (kracht, uithouding, verschil links/rechts)?'}, {k:'kwaliteit', l:'Kwaliteit', ph:'Wat valt op in de kwaliteit van bewegen?'}, {k:'vervolg', l:'Vervolgplan', ph:'Afspraken, aandachtspunten, oefeningen, hertest', req:true}]}
 ];
+const DOM_FIELD = {k:'dominant', l:'Dominante arm', t:'sel', opts:[['','—'],['L','Links'],['R','Rechts']]};
+const SCH_CONCL = [{k:'mob', l:'Mobiliteit', ph:'Goniometer: exo- en endorotatie, TROM en elevatie per zijde'}, {k:'kracht', l:'Kracht', ph:'Musclemeter: LSI en ER/IR-balans; eventueel ASH-test'}, {k:'controle', l:'Controle', ph:'UQYBT en eventueel T-plank'}, {k:'perf', l:'Performance', ph:'CKCUEST, Seated Shot Put of SMBT, met LSI en gebruikte norm'}, {k:'vervolg', l:'Vervolgplan', ph:'Afspraken, aandachtspunten, oefeningen, hertest', req:true}];
+PROTOCOLS.push(
+  {id:'pc_sch_basis', n:'Schoudertest basis', sub:'40–65 jaar, lager belastbaar · circa 17–23 min',
+   kw:'schouder schoudertest basis testbatterij saps rotator cuff rotatorcuff protocol musclemeter goniometer ckcuest',
+   tests:[['gonio_sch',{var:'90° abductie'}],['mm_sch_er0'],['mm_sch_ir0'],['mm_sch_abd90'],['ckcuest',{var:'Op knieën'}]],
+   extras:[[['ybal_be'],'Tweede closed-chain test: UQYBT','+3–6 min',{var:'Op knieën'}], [['plank'],'Planktest','+2 min'], [['sideplank_hh'],'Zijwaartse plank','+2 min'], [['grip'],'Knijpkracht','+1–2 min',{var:'MAT gripper'}]],
+   fields:[DOM_FIELD], concl:SCH_CONCL},
+  {id:'pc_sch_sport', n:'Schoudertest sport', sub:'15–30 jaar, recreatieve sporter · circa 19–23 min',
+   kw:'schouder schoudertest sport sporter testbatterij werpsport bovenhands gird trom rts instabiliteit protocol musclemeter uqybt',
+   tests:[['gonio_sch',{var:'90° abductie'}],['mm_sch_er90'],['mm_sch_ir90'],['ybal_be',{var:'Standaard (push-up)'}],['ckcuest',{var:'Standaard (handen en voeten)'}]],
+   extras:[[['sch_ash'],'ASH-test (I-Y-T)','+4–5 min'], [['mm_sch_abd90'],'Musclemeter abductie','+2–3 min'], [['mm_sch_er0','mm_sch_ir0'],'Exo-/endorotatie in neutrale stand','+4–5 min'],
+     [['sch_shotput'],'Seated Single Arm Shot Put','+3–4 min',{var:'2 kg'}], [['ckcuest'],'CKCUEST','+3–4 min',{var:'Standaard (handen en voeten)'}], [['sch_smbt'],'SMBT','+3–4 min'],
+     [['sch_tplank'],'T-plank (controle)','+2–3 min'], [['sch_shr'],'Side Hold Rotations','+2–3 min'], [['sch_pset'],'PSET','+2–3 min'], [['sch_linehops'],'Line Hops','+2–3 min'], [['sch_claps'],'Push-Up Claps','+2–3 min']],
+   fields:[DOM_FIELD, {k:'sportgroep', l:'Sportgroep (kiest de performancetest)', t:'sel', opts:[['','—'],['werp','Werp- en slagsport (tennis, handbal, volleybal, honkbal)'],['contact','Contact- en duwsport (rugby, vechtsport, crossfit, turnen)'],['zwem','Zwemmen en watersport'],['alg','Algemeen sportief (fitness)']]}, {k:'sport', l:'Sport / positie', t:'text', ph:'bijv. handbal, cirkelloper'}],
+   concl:SCH_CONCL}
+);
+const SPORTGROEP_TXT = {werp:'werp- en slagsport', contact:'contact- en duwsport', zwem:'zwemmen en watersport', alg:'algemeen sportief'};
 const protoById = id => PROTOCOLS.find(p => p.id === id);
 function protoMatches(q){ const w = norm(q).split(/[\s,]+/).filter(Boolean); return PROTOCOLS.filter(p => w.length && w.every(x => norm(p.n + ' ' + p.kw + ' ' + p.sub).includes(x))); }
 
@@ -918,6 +1041,8 @@ const RATIOS = [
   {a:'hhd_hams', b:'hhd_quad', l:'H/Q-ratio (hamstrings / quadriceps)'},
   {a:'hhd_sch_exo', b:'hhd_sch_endo', l:'ER/IR-ratio schouder 0°'},
   {a:'hhd_sch_exo90', b:'hhd_sch_endo90', l:'ER/IR-ratio schouder 90°'},
+  {a:'mm_sch_er0', b:'mm_sch_ir0', l:'ER/IR-ratio schouder (neutrale stand)', get:(r, s) => mmAvg(r.v, s)},
+  {a:'mm_sch_er90', b:'mm_sch_ir90', l:'ER/IR-ratio schouder (90° abductie)', get:(r, s) => mmAvg(r.v, s)},
   {a:'hhd_heup_add', b:'hhd_heup_abd', l:'Add/abd-ratio heup', norm:x => x < 0.8 ? NB('warn','<0,8: verhoogd risico liesklachten') : NB('good','≥0,8')}
 ];
 
@@ -1013,16 +1138,16 @@ function metrics(t, r, ctx){
     }
   }
   (t.f || []).forEach(f => {
-    if(f.t === 'sel') return;
+    if(f.t === 'sel' || f.raw) return;   // raw: losse pogingen, alleen invoer (het gemiddelde komt uit calc)
     const p = f.t === 'mmss' ? parseMMSS : f.t === 'signed' ? (x, s) => signedVal(v, f.k, s) : f.cap ? x => capV(x, f.cap) : toNum;
-    const m = {k:f.k, l:f.l, u:f.u, t:f.t, better:f.better, cap:f.cap};
+    const m = {k:f.k, l:f.l, u:f.u, t:f.t, better:f.better, cap:f.cap, noLsi:f.noLsi};
     if(t.side){ m.L = f.t === 'signed' ? p(null, 'L') : p(v[f.k]?.L); m.R = f.t === 'signed' ? p(null, 'R') : p(v[f.k]?.R); if(m.L == null && m.R == null) return; if(f.norm){ m.normL = m.L != null ? f.norm(m.L, ctx, v) : null; m.normR = m.R != null ? f.norm(m.R, ctx, v) : null; } }
     else { m.V = f.t === 'signed' ? p(null, '') : p(v[f.k]); if(m.V == null) return; if(f.norm) m.norm = f.norm(m.V, ctx, v); }
     out.push(m);
   });
   if(t.calc){ (t.calc(v, ctx) || []).forEach(m => { if(t.side && m.V === undefined){ m.isSide = true; } out.push(m); }); }
   const useDiff = t.d === 'mob' || t.diff;
-  out.forEach(m => { m.side = m.L !== undefined || m.R !== undefined; if(m.side){
+  out.forEach(m => { m.side = m.L !== undefined || m.R !== undefined; if(m.side && !m.noLsi){
     if(useDiff){ if(m.L != null && m.R != null) m.lsi = {diff:true, v:Math.abs(m.L - m.R), label:'Verschil'}; }
     else { const l = lsi(t, m, ctx); if(l) m.lsi = l; } } });
   return out;
@@ -1047,14 +1172,15 @@ function lsi(t, m, ctx){
   return {v:val, label, pre, norm:(t.lsiNorm || LSI_NORM)(val)};
 }
 function selTexts(t, r){ const v = normV(t, r && r.v); return (t.f || []).filter(f => f.t === 'sel').map(f => { if(t.side && !isBoth(t, f)){ const L = v[f.k]?.L, R = v[f.k]?.R; return L || R ? {l:f.l, L, R} : null; } return v[f.k] ? {l:f.l, V:v[f.k]} : null; }).filter(Boolean); }
-function hasValue(r){ const walk = x => x == null ? false : typeof x === 'object' ? Object.values(x).some(walk) : String(x).trim() !== ''; return walk(r.v) || walk(r.q) || !!(r.kn && r.kn.trim()); }
-function ctxOf(moment){ return {geslacht:S.patient?.geslacht || '', leeftijd:toNum(moment?.leeftijd), zijde:moment?.zijde || ''}; }
+function hasValue(r){ const walk = x => x == null ? false : typeof x === 'object' ? Object.values(x).some(walk) : String(x).trim() !== ''; const v = Object.assign({}, r.v || {}); delete v.var; return walk(v) || walk(r.q) || !!(r.kn && r.kn.trim()); }   // alleen een gekozen uitvoering (var) telt niet als ingevulde test
+function ctxOf(moment){ const pf = moment?.pf || {}; return {geslacht:S.patient?.geslacht || '', leeftijd:toNum(moment?.leeftijd), zijde:moment?.zijde || '', gewicht:toNum(moment?.gewicht), dom:pf.dominant || '', sportgroep:pf.sportgroep || ''}; }
 function ratiosFor(moment){
   const out = [];
   RATIOS.forEach(R => {
     const a = moment.results.find(r => r.t === R.a), b = moment.results.find(r => r.t === R.b);
     if(!a || !b) return; const res = {l:R.l};
-    ['L','R'].forEach(s => { const x = toNum(a.v?.kg?.[s]), y = toNum(b.v?.kg?.[s]); res[s] = x != null && y ? x/y : null; if(res[s] != null && R.norm) res['n' + s] = R.norm(res[s]); });
+    const get = R.get || ((r, s) => toNum(r.v?.kg?.[s]));
+    ['L','R'].forEach(s => { const x = get(a, s), y = get(b, s); res[s] = x != null && y ? x/y : null; if(res[s] != null && R.norm) res['n' + s] = R.norm(res[s]); });
     if(res.L != null || res.R != null) out.push(res);
   });
   return out;
@@ -1336,6 +1462,8 @@ function renderMomentsTab(ms){
         ${m.zijde ? `<span class="tag blue">Aangedaan: ${m.zijde === 'L' ? 'links' : 'rechts'}</span>` : ''}
         ${m.protocol && protoById(m.protocol) ? `<span class="tag purple">📋 ${esc(protoById(m.protocol).n)}</span>` : ''}
         ${m.pf && m.pf.voorkeur ? `<span class="tag blue">Voorkeursbeen: ${m.pf.voorkeur === 'L' ? 'links' : 'rechts'}</span>` : ''}
+        ${m.pf && m.pf.dominant ? `<span class="tag blue">Dominante arm: ${m.pf.dominant === 'L' ? 'links' : 'rechts'}</span>` : ''}
+        ${m.pf && m.pf.sportgroep ? `<span class="tag blue">${esc(SPORTGROEP_TXT[m.pf.sportgroep] || '')}</span>` : ''}
         ${m.pf && m.pf.sport ? `<span class="tag blue">${esc(m.pf.sport)}</span>` : ''}
         <span class="spacer"></span>
         <button class="btn small" data-act="editMoment" data-id="${m.id}">✏️ Bewerken</button>
@@ -1394,7 +1522,7 @@ function renderAiTab(){
    ===================================================================== */
 function newDraft(){
   const ms = sortedMoments(), last = ms[ms.length-1];
-  return {id:uid('m'), datum:today(), tester:'', leeftijd:last?.leeftijd || '', zijde:last?.zijde || '', notitie:'', results:[], created:new Date().toISOString(), isNew:true};
+  return {id:uid('m'), datum:today(), tester:'', leeftijd:last?.leeftijd || '', gewicht:last?.gewicht || '', zijde:last?.zijde || '', notitie:'', results:[], created:new Date().toISOString(), isNew:true};
 }
 function renderMoment(){
   const d = S.draft, team = (S.config.team || []).slice().sort((a,b) => a.localeCompare(b));
@@ -1408,6 +1536,7 @@ function renderMoment(){
           <label class="f">Testdatum<input type="date" class="inp" data-draft="datum" value="${esc(d.datum)}"></label>
           <label class="f">Tester<select class="inp" data-draft="tester"><option value="">— kies —</option>${teamOpts.map(n => `<option ${n === d.tester ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
           <label class="f">Leeftijd patiënt<input class="inp num" inputmode="numeric" data-draft="leeftijd" value="${esc(d.leeftijd)}" placeholder="voor normen"></label>
+          <label class="f">Lichaamsgewicht (kg)<input class="inp num" inputmode="decimal" data-draft="gewicht" value="${esc(d.gewicht || '')}" placeholder="voor krachtnormen"></label>
           <label class="f">Aangedane zijde<select class="inp" data-draft="zijde"><option value="">Geen / beide</option><option value="L" ${d.zijde === 'L' ? 'selected' : ''}>Links</option><option value="R" ${d.zijde === 'R' ? 'selected' : ''}>Rechts</option></select></label>
           <label class="f" style="grid-column:1/-1">Notitie (optioneel)<input class="inp" data-draft="notitie" value="${esc(d.notitie)}" placeholder="bijv. klachten, context, bijzonderheden"></label>
         </div>
@@ -1432,6 +1561,8 @@ function renderProtoBox(){
     <div class="fgrid" style="margin-top:10px">${P.fields.map(f => f.t === 'sel'
       ? `<label class="f">${esc(f.l)}<select class="inp" data-pf="${f.k}">${f.opts.map(o => `<option value="${o[0]}" ${(pf[f.k] || '') === o[0] ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label>`
       : `<label class="f">${esc(f.l)}<input class="inp" data-pf="${f.k}" value="${esc(pf[f.k] || '')}" placeholder="${esc(f.ph || '')}"></label>`).join('')}</div>
+    ${P.extras ? `<div class="small" style="margin-top:12px;font-weight:600">Extra opties <span class="muted" style="font-weight:400">(binnen 20–25 minuten past meestal één kleine extra optie)</span></div>
+      <div class="chips" style="margin-top:6px">${P.extras.map((x, k) => { const on = x[0].every(id => d.results.some(r => r.t === id)); return `<button type="button" class="chip ${on ? 'active' : ''}" data-act="addExtra" data-k="${k}">${on ? '✓' : '＋'} ${esc(x[1])} <span class="muted">${esc(x[2])}</span></button>`; }).join('')}</div>` : ''}
   </section>`;
 }
 function renderProtoConcl(){
@@ -1629,7 +1760,7 @@ function pdfModal(aiPre){
       <label class="row small"><input type="checkbox" id="pdf-notes"> Opmerkingen van de tester toevoegen</label>
       <label class="row small"><input type="checkbox" id="pdf-ratios"> Krachtverhoudingen (zoals H/Q-ratio) toevoegen</label>
       <label class="row small"><input type="checkbox" id="pdf-qual" checked> Observaties kwaliteit van bewegen toevoegen</label>
-      ${ms.some(m => m.protocol && m.pf && protoById(m.protocol) && protoById(m.protocol).concl.some(c => m.pf[c.k])) ? '<label class="row small"><input type="checkbox" id="pdf-concl"> Conclusie van het protocol toevoegen (kwantiteit, kwaliteit, vervolg)</label>' : ''}
+      ${ms.some(m => m.protocol && m.pf && protoById(m.protocol) && protoById(m.protocol).concl.some(c => m.pf[c.k])) ? '<label class="row small"><input type="checkbox" id="pdf-concl"> Conclusie van het protocol toevoegen</label>' : ''}
       ${sums.length ? `<label class="f" style="margin-top:6px">AI-samenvatting als toelichting toevoegen<select class="inp" id="pdf-ai"><option value="">Nee</option>${sums.map(s => `<option value="${s.id}" ${s.id === aiPre ? 'selected' : ''}>Samenvatting van ${fmtDate((s.created || '').slice(0,10))}</option>`).join('')}</select></label>` : ''}
     </div>
     ${MAIL_ENABLED ? `<div class="mailbox">
@@ -1713,11 +1844,13 @@ function buildPrompt(moments, context){
     const lines = (m.results || []).map(r => { const t = testById(r.t); return t ? resultLines(t, r, m) : null; }).filter(Boolean);
     ratiosFor(m).forEach(x => lines.push('- ' + x.l + ': links ' + fmtR(x.L) + ', rechts ' + fmtR(x.R)));
     const P = m.protocol && protoById(m.protocol), pf = m.pf || {};
-    const protoTxt = P ? ' | protocol: ' + P.n + (pf.voorkeur ? ' | voorkeursbeen: ' + (pf.voorkeur === 'L' ? 'links' : 'rechts') : '') + (pf.sport ? ' | sport/positie: ' + pf.sport : '') : '';
+    const protoTxt = P ? ' | protocol: ' + P.n + (pf.voorkeur ? ' | voorkeursbeen: ' + (pf.voorkeur === 'L' ? 'links' : 'rechts') : '') + (pf.dominant ? ' | dominante arm: ' + (pf.dominant === 'L' ? 'links' : 'rechts') : '') + (pf.sportgroep ? ' | sportgroep: ' + SPORTGROEP_TXT[pf.sportgroep] : '') + (pf.sport ? ' | sport/positie: ' + pf.sport : '') : '';
     const conclTxt = P ? P.concl.filter(c => pf[c.k]).map(c => '\nConclusie therapeut, ' + c.l.toLowerCase() + ': ' + pf[c.k]).join('') : '';
     return 'TESTMOMENT ' + fmtDate(m.datum) + protoTxt + (m.leeftijd ? ' | leeftijd ' + m.leeftijd : '') + (m.zijde ? ' | aangedane zijde: ' + (m.zijde === 'L' ? 'links' : 'rechts') : '') + (m.notitie ? ' | notitie: ' + m.notitie : '') + conclTxt + '\n' + lines.join('\n');
   }).join('\n\n');
   const latest = moments[moments.length-1];
+  const schouder = /^pc_sch/.test(latest.protocol || '');
+  const heeftSchouder = moments.some(m => (m.results || []).some(r => /^(mm_sch|gonio_sch|sch_)/.test(r.t)));
   return `Je bent een fysiotherapeut bij Fyzio Totaal en schrijft een persoonlijk testverslag voor een patiënt, op basis van vrij gekozen testen.
 
 HARDE REGEL - GEEN VERZONNEN RESULTATEN:
@@ -1752,7 +1885,15 @@ VERGELIJKING MET NORMWAARDEN:
 - Gebruik de labels Goed, Gemiddeld, Matig en Aandachtspunt niet letterlijk als losse woorden, maar verwoord wat ze betekenen.
 - Bij de LSI geldt: 90% of meer is goed, 80–89% matig, onder 80% een aandachtspunt.
 - ">30" betekent dat de patiënt het maximum van de test (30 herhalingen) heeft gehaald; zeg dat zo ("je haalt het maximum van 30 herhalingen"). Een LSI met "hooguit" of "minstens" ervoor is een grens, geen exact getal.
-
+${heeftSchouder ? `
+SCHOUDERTESTEN:
+- Musclemeter: noem de kracht in kg en vergelijk die met de norm die erachter staat (die is omgerekend naar het lichaamsgewicht). Staat er "indicatief", formuleer de vergelijking dan voorzichtig.
+- Een verandering in musclemeterkracht kleiner dan ongeveer 15 tot 25% kan meetfout zijn. Noem zo'n kleine verandering niet als verbetering of achteruitgang, maar als "ongeveer gelijk gebleven".
+- Endorotatie is aan de dominante kant normaal iets sterker; een kleiner links-rechtsverschil bij endorotatie is dan niet zorgwekkend.
+- Pijn tijdens een test (0–10): benoem feitelijk bij welke test en aan welke kant pijn optrad. Leg geen oorzaak uit die niet in de gegevens staat.
+- GIRD leg je uit in gewone taal: "je schouder draait aan de werpkant minder ver naar binnen dan aan de andere kant". Bij een gelijke totale draaibeweging is dat bij werpers vaak een normale aanpassing.
+- Bij de CKCUEST op de knieën en bij testen zonder norm vergelijk je alleen links met rechts en met eerdere metingen.
+` : ''}
 ROMP EN KLACHTEN IN HET ONDERLICHAAM:
 Scoort de patiënt matig of als aandachtspunt op een romptest (planktest, zijwaartse plank, Biering-Sørensen test, Double Leg Lowering Test, McGill flexor endurance test) én gaat het om klachten of testen van het onderlichaam (knie, enkel, heup, achillespees, hoptesten, eenbenige testen of de Performance check OE), leg dan in twee of drie zinnen in gewone taal uit waarom een sterkere romp ook de klachten in knie of enkel kan verminderen. De kern: je romp is de basis van waaruit je benen bewegen. Is die basis niet stevig genoeg, dan bewegen je bekken en bovenbeen minder gecontroleerd bij landen, springen en op één been staan; je knie zakt dan makkelijker naar binnen en je knie en enkel moeten meer opvangen. Een sterkere romp geeft meer controle over je bekken en been, waardoor de belasting beter verdeeld wordt en knie en enkel minder hoeven te compenseren. Koppel het waar mogelijk aan wat bij deze patiënt te zien was (bijvoorbeeld een knie die naar binnen zakte bij de single leg hop test). Beloof niets: schrijf "kan helpen" of "draagt bij", niet "lost op".
 
@@ -1773,7 +1914,7 @@ STRUCTUUR - volg dit patroon:
 
 Testverslag ${p.voornaam} ${'— ' + fmtDate(latest.datum)}
 
-Maak daarna per getest domein (bijvoorbeeld Kracht, Mobiliteit, Balans, Sport en sprong, Uithoudingsvermogen, Lichaamsmaten) een eigen kopje, alleen voor domeinen die in de testresultaten voorkomen. Beschrijf per domein de scores feitelijk, met conclusie en eventueel advies in dezelfde alinea.
+${schouder ? 'Gebruik voor de testresultaten deze vier kopjes, in deze volgorde en alleen als er in dat onderdeel getest is: Mobiliteit (goniometer), Kracht (musclemeter, ASH-test, knijpkracht), Controle (UQYBT, T-plank, plank, zijwaartse plank), Performance (CKCUEST, Seated Single Arm Shot Put, SMBT, PSET, Side Hold Rotations, Line Hops, Push-Up Claps). Beschrijf per onderdeel de scores feitelijk, met conclusie en eventueel advies in dezelfde alinea. Gebruik de conclusie van de therapeut per onderdeel als basis.' : 'Maak daarna per getest domein (bijvoorbeeld Kracht, Mobiliteit, Balans, Sport en sprong, Uithoudingsvermogen, Lichaamsmaten) een eigen kopje, alleen voor domeinen die in de testresultaten voorkomen. Beschrijf per domein de scores feitelijk, met conclusie en eventueel advies in dezelfde alinea.'}
 ${moments.length > 1 ? '\nVerloop\n[Vat in 2 tot 4 zinnen samen hoe de resultaten zich tussen de testmomenten hebben ontwikkeld.]\n' : ''}
 Belangrijkste punten
 Opsomming waarbij elke regel begint met een asterisk en een spatie (* ). 3 tot 5 volledige zinnen, een mix van sterke punten en aandachtspunten als kansen.
@@ -2002,6 +2143,20 @@ async function loadLogo(){
 }
 /* Korte uitleg per test, in de taal van de patiënt */
 const PD = {
+  gonio_sch:'Hoe ver je schouder passief kan bewegen: omhoog (elevatie) en draaien naar buiten (exorotatie) en naar binnen (endorotatie).',
+  mm_sch_er0:'Kracht van de spieren die je arm naar buiten draaien, met je arm langs je lichaam.',
+  mm_sch_ir0:'Kracht van de spieren die je arm naar binnen draaien, met je arm langs je lichaam.',
+  mm_sch_abd90:'Kracht waarmee je je arm opzij omhoog houdt.',
+  mm_sch_er90:'Kracht van de spieren die je arm naar buiten draaien, met je arm opzij op schouderhoogte, zoals bij werpen.',
+  mm_sch_ir90:'Kracht van de spieren die je arm naar binnen draaien, met je arm opzij op schouderhoogte, zoals bij werpen.',
+  sch_ash:'Kracht van je schouder in drie posities boven je hoofd en opzij (I, Y en T).',
+  sch_shotput:'Hoe ver je met één arm een medicijnbal kunt stoten: explosieve kracht van je schouder en arm.',
+  sch_smbt:'Hoe ver je met twee handen een medicijnbal vanaf je borst kunt duwen: explosieve kracht van je bovenlichaam.',
+  sch_pset:'Uithoudingsvermogen van de spieren aan de achterkant van je schouder.',
+  sch_shr:'Stabiliteit en uithoudingsvermogen van je schouder als je in zijsteun draait.',
+  sch_linehops:'Snelheid en stabiliteit van je schouders als je in opdruk-houding met je handen springt.',
+  sch_claps:'Explosieve kracht en controle van je schouders bij opdrukken met een klap.',
+  sch_tplank:'Hoe goed je je schouderblad en romp onder controle houdt als je vanuit de plank naar zijsteun draait.',
   hhd_quad:'Kracht van de spieren aan de voorkant van je bovenbeen (quadriceps), die je knie strekken.',
   hhd_hams:'Kracht van je hamstrings, de spieren aan de achterkant van je bovenbeen die je knie buigen.',
   hhd_heup_abd:'Kracht van de spieren aan de zijkant van je heup, belangrijk voor stabiliteit bij lopen en op één been staan.',
@@ -2566,7 +2721,7 @@ const ACT = {
     const id = el.dataset.id, i = S.draft.results.findIndex(r => r.t === id);
     if(i >= 0){ document.getElementById('rc-' + i)?.scrollIntoView({behavior:'smooth', block:'center'}); return; }
     S.draft.results.push({t:id, v:{}, o:''}); S.dirty = true;
-    refreshResults(); refreshPicker();
+    refreshResults(); refreshPicker(); if(S.draft.protocol) $('#proto-box').innerHTML = renderProtoBox();
     const n = S.draft.results.length - 1; const c = document.getElementById('rc-' + n);
     if(c && window.innerWidth > 980){ c.scrollIntoView({behavior:'smooth', block:'center'}); }
     if(!document.body.classList.contains('picker-open')) toast('Toegevoegd: ' + testById(id).n);
@@ -2578,9 +2733,15 @@ const ACT = {
     d.protocol = P.id; d.pf = d.pf || {};
     let n = 0;
     P.tests.forEach(([id, pre]) => { if(!testById(id)) return; if(!d.results.find(r => r.t === id)){ d.results.push({t:id, v:pre ? JSON.parse(JSON.stringify(pre)) : {}, o:''}); n++; } });
-    S.dirty = true; $('#proto-box').innerHTML = renderProtoBox(); $('#proto-concl').innerHTML = renderProtoConcl(); refreshResults(); refreshPicker();
+    S.dirty = true; applySportgroep(); $('#proto-box').innerHTML = renderProtoBox(); $('#proto-concl').innerHTML = renderProtoConcl(); refreshResults(); refreshPicker();
     if(document.body.classList.contains('picker-open')) ACT.closePicker();
     toast(P.n + ': ' + n + ' test' + (n === 1 ? '' : 'en') + ' toegevoegd');
+  },
+  addExtra(el){
+    const d = S.draft, P = protoById(d.protocol); if(!P || !P.extras) return; const x = P.extras[+el.dataset.k]; if(!x) return;
+    let n = 0; x[0].forEach(id => { if(testById(id) && !d.results.find(r => r.t === id)){ d.results.push({t:id, v:x[3] ? JSON.parse(JSON.stringify(x[3])) : {}, o:''}); n++; } });
+    if(!n){ const i = d.results.findIndex(r => r.t === x[0][0]); document.getElementById('rc-' + i)?.scrollIntoView({behavior:'smooth', block:'center'}); return; }
+    S.dirty = true; $('#proto-box').innerHTML = renderProtoBox(); refreshResults(); refreshPicker(); toast('Toegevoegd: ' + x[1]);
   },
   dropProto(){
     const d = S.draft, P = protoById(d.protocol); if(!P) return;
@@ -2607,10 +2768,10 @@ const ACT = {
     let n = 0; (last.results || []).forEach(r => { if(testById(r.t) && !S.draft.results.find(x => x.t === r.t)){
       const pre = {}; const t = testById(r.t); (t.f || []).forEach(f => { if(f.t === 'sel' && ['var','oef','zijde'].includes(f.k) && r.v && r.v[f.k]) pre[f.k] = f.k === 'var' ? normV(t, r.v).var : JSON.parse(JSON.stringify(r.v[f.k])); });
       S.draft.results.push({t:r.t, v:pre, o:''}); n++; } });
-    if(last.protocol && !S.draft.protocol){ S.draft.protocol = last.protocol; S.draft.pf = {voorkeur:(last.pf || {}).voorkeur || '', sport:(last.pf || {}).sport || ''}; $('#proto-box').innerHTML = renderProtoBox(); $('#proto-concl').innerHTML = renderProtoConcl(); }
+    if(last.protocol && !S.draft.protocol && protoById(last.protocol)){ S.draft.protocol = last.protocol; S.draft.pf = {}; protoById(last.protocol).fields.forEach(f => { S.draft.pf[f.k] = (last.pf || {})[f.k] || ''; }); $('#proto-box').innerHTML = renderProtoBox(); $('#proto-concl').innerHTML = renderProtoConcl(); }
     S.dirty = true; refreshResults(); refreshPicker(); toast(n + ' test' + (n === 1 ? '' : 'en') + ' toegevoegd van ' + fmtDate(last.datum));
   },
-  removeResult(el){ const i = +el.dataset.i; const r = S.draft.results[i]; if(hasValue(r) && !confirm('Deze test bevat al waarden. Verwijderen uit het testmoment?')) return; S.draft.results.splice(i, 1); S.showInfo = {}; S.dirty = true; refreshResults(); refreshPicker(); },
+  removeResult(el){ const i = +el.dataset.i; const r = S.draft.results[i]; if(hasValue(r) && !confirm('Deze test bevat al waarden. Verwijderen uit het testmoment?')) return; S.draft.results.splice(i, 1); S.showInfo = {}; S.dirty = true; refreshResults(); refreshPicker(); if(S.draft.protocol) $('#proto-box').innerHTML = renderProtoBox(); },
   toggleInfo(el){ const i = +el.dataset.i; S.showInfo[i] = !S.showInfo[i]; const c = document.getElementById('rc-' + i); const tmp = document.createElement('div'); tmp.innerHTML = renderResultCard(S.draft.results[i], i); c.replaceWith(tmp.firstElementChild); },
   openPicker(){ if(window.matchMedia('(max-width:980px)').matches){ document.body.classList.add('picker-open'); refreshPicker(); } else $('#pq')?.focus(); },
   closePicker(){ document.body.classList.remove('picker-open'); const n = S.draft.results.length - 1; const c = document.getElementById('rc-' + n); if(c) setTimeout(() => c.scrollIntoView({behavior:'smooth', block:'center'}), 50); },
@@ -2671,9 +2832,9 @@ document.addEventListener('input', e => {
   const el = e.target;
   if(el.id === 'pq'){ S.pq = el.value; refreshPicker(); return; }
   if(S.view !== 'moment' || !S.draft) return;
-  if(el.dataset.pf){ S.draft.pf = S.draft.pf || {}; S.draft.pf[el.dataset.pf] = el.value; S.dirty = true; return; }
+  if(el.dataset.pf){ S.draft.pf = S.draft.pf || {}; S.draft.pf[el.dataset.pf] = el.value; S.dirty = true; if(el.dataset.pf === 'dominant' || el.dataset.pf === 'sportgroep') refreshCalcs(); return; }
   if(el.dataset.kn){ const r = S.draft.results[+el.dataset.r]; if(r){ r.kn = el.value; S.dirty = true; } return; }
-  if(el.dataset.draft){ S.draft[el.dataset.draft] = el.value; S.dirty = true; if(el.dataset.draft === 'leeftijd' || el.dataset.draft === 'zijde') refreshCalcs(); return; }
+  if(el.dataset.draft){ S.draft[el.dataset.draft] = el.value; S.dirty = true; if(['leeftijd','zijde','gewicht'].includes(el.dataset.draft)) refreshCalcs(); return; }
   if(el.dataset.r !== undefined){
     const i = +el.dataset.r, r = S.draft.results[i]; if(!r) return; r.v = r.v || {};
     if(el.dataset.note){ r.o = el.value; }
@@ -2694,9 +2855,19 @@ document.addEventListener('change', e => {
     return;
   }
   if(el.dataset.chartsel){ S.chartSel[el.dataset.chartsel] = el.value; render(); return; }
-  if(el.dataset.pf && S.draft){ S.draft.pf = S.draft.pf || {}; S.draft.pf[el.dataset.pf] = el.value; S.dirty = true; return; }
+  if(el.dataset.pf && S.draft){ S.draft.pf = S.draft.pf || {}; S.draft.pf[el.dataset.pf] = el.value; S.dirty = true; if(el.dataset.pf === 'sportgroep') applySportgroep(); if(el.dataset.pf === 'dominant' || el.dataset.pf === 'sportgroep') refreshCalcs(); return; }
 
 });
+// Sporttest schouder: de sportgroep bepaalt de performancetest. Lege performancetesten die niet passen, worden vervangen.
+function applySportgroep(){
+  const d = S.draft, P = d && protoById(d.protocol), g = (d.pf || {}).sportgroep, want = SPORTGROEP_PERF[g];
+  if(!P || P.id !== 'pc_sch_sport' || !want) return;
+  const before = d.results.length;
+  d.results = d.results.filter(r => !(PERF_IDS.includes(r.t) && r.t !== want[0] && !hasValue(r)));
+  const added = !d.results.find(r => r.t === want[0]);
+  if(added) d.results.push({t:want[0], v:JSON.parse(JSON.stringify(want[1] || {})), o:''});
+  if(added || d.results.length !== before + (added ? 1 : 0)){ S.showInfo = {}; refreshResults(); refreshPicker(); toast('Performancetest voor ' + SPORTGROEP_TXT[g] + ': ' + testById(want[0]).n); }
+}
 function refreshCalcs(){ S.draft.results.forEach((r, i) => { const t = testById(r.t), c = document.getElementById('calc-' + i); if(c && t) c.innerHTML = calcHTML(t, r); }); }
 document.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target;
