@@ -1,11 +1,11 @@
-<!-- APP_VERSION: 2026-12-07.9 -->
+<!-- APP_VERSION: 2026-12-07.10 -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
 <script>
 /* Versiecheck: altijd de nieuwste versie laden (moet het eerste script blijven) */
 (function () {
-  var APP_VERSION = "2026-12-07.9";
+  var APP_VERSION = "2026-12-07.10";
   window.APP_VERSION = APP_VERSION;
   try {
     var al = new URLSearchParams(location.search).has("_v");
@@ -1455,12 +1455,12 @@ function Oefening({ p, ex, nr, totaal, start, terug, bewaar }) {
         <div className="lampje-bg" role="dialog" aria-modal="true">
           <div className="lampje-doos">
             <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: ".5px", textTransform: "uppercase", color: "var(--cyaan)", marginBottom: 6 }}>Let op</div>
-            <h2 style={{ margin: "0 0 12px", fontSize: 22, lineHeight: 1.25 }}>Wacht tot het lampje groen is</h2>
+            <h2 style={{ margin: "0 0 12px", fontSize: 22, lineHeight: 1.25 }}>Zorg dat het licht groen is</h2>
             <div className="lampjes">
-              <div><span className="lamp blauw" />Blauw: wachten</div>
+              <div><span className="lamp blauw" />Blauw: nog niet</div>
               <div><span className="lamp groen" />Groen: duwen</div>
             </div>
-            <p style={{ margin: "0 0 18px", fontSize: 15, lineHeight: 1.5 }}>Zet pas kracht als het licht van het toestel <b>groen</b> is. Is het nog blauw? Wacht dan even. Anders kan het toestel kapotgaan.</p>
+            <p style={{ margin: "0 0 18px", fontSize: 15, lineHeight: 1.5 }}>Zet pas kracht als het licht van het toestel <b>groen</b> is. Is het nog blauw? Dan heb je het apparaat nog niet goed ingesteld. Zorg dat je op het schermpje van het toestel op <b>start</b> drukt. Anders kan het toestel kapotgaan.</p>
             <button className="knop" style={{ width: "100%" }} onClick={() => setLampje(false)}>Begrepen</button>
           </div>
         </div>, document.body
