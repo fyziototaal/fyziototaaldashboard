@@ -1,11 +1,11 @@
-<!-- APP_VERSION: 2026-12-07.11 -->
+<!-- APP_VERSION: 2026-12-08.3 -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
 <script>
 /* Versiecheck: altijd de nieuwste versie laden (moet het eerste script blijven) */
 (function () {
-  var APP_VERSION = "2026-12-07.11";
+  var APP_VERSION = "2026-12-08.3";
   window.APP_VERSION = APP_VERSION;
   try {
     var al = new URLSearchParams(location.search).has("_v");
@@ -36,6 +36,7 @@
 <script>
 /* Patiëntkant krijgt de look van de DKN-toestellen; de fysiokant blijft in de Fyzio Totaal-huisstijl */
 if (location.hash !== "#fysio") document.documentElement.classList.add("dkn");
+try { if (JSON.parse(localStorage.getItem("ftsg_groot") || "false")) document.documentElement.classList.add("groot"); } catch (e) {}
 </script>
 <script>
 /* Op beginscherm zetten: installatie-melding van Android/Chrome opvangen en de service worker aanmelden */
@@ -288,6 +289,27 @@ input[type=number]{-moz-appearance:textfield}
 
 
 .toestelscherm{background:var(--bg);border-radius:16px;padding:14px;margin:4px 0 2px}
+.videoknop{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;height:46px;border-radius:12px;border:1.5px solid var(--paars);background:#fff;color:var(--paars);font-weight:700;font-size:15px;font-family:inherit}
+.videoknop .play{width:22px;height:22px;border-radius:50%;background:var(--paars);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:10px;padding-left:2px}
+html.dkn .videoknop{background:transparent;border-color:#36c4f5;color:#36c4f5}
+html.dkn .videoknop .play{background:#36c4f5;color:#0e1420}
+.video-keuze{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.video-keuze button{padding:9px 14px;border-radius:999px;border:1.5px solid var(--rand);background:#fff;color:var(--tekst);font-weight:600;font-size:15px;font-family:inherit}
+.video-keuze button.aan{background:var(--paars);border-color:var(--paars);color:#fff}
+html.dkn .video-keuze button{background:#3a4458;border-color:transparent;color:#fff}
+html.dkn .video-keuze button.aan{background:#36c4f5;color:#0e1420}
+.video-doos{background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;width:100%}
+.video-doos iframe,.video-doos video{width:100%;height:100%;border:0;display:block}
+.lampje-doos.breed{max-width:720px;text-align:left}
+.wissellijst{display:grid;gap:8px;margin:12px 0 16px;max-height:55vh;overflow:auto}
+.wissellijst button{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;border:1.5px solid var(--rand);background:#fff;color:var(--tekst);font-size:15px;text-align:left;font-family:inherit}
+html.dkn .wissellijst button{background:#252c3b;border-color:transparent;color:#fff}
+.volgrij{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid #f0e8ee}
+.volgrij:first-child{border-top:0}
+html.dkn .volgrij{border-top-color:rgba(255,255,255,.07)}
+.pijl{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--rand);background:#fff;color:var(--tekst);font-size:18px;font-weight:700}
+.pijl:disabled{opacity:.3}
+html.dkn .pijl{background:#3a4458;border-color:transparent;color:#fff}
 .ts-kop{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--grijs);margin-bottom:8px}
 .ts-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:rgba(0,0,0,.06);border-radius:12px;padding:4px}
 .ts-tabs span{text-align:center;font-weight:700;font-size:clamp(11px,3.2vw,15px);padding:9px 2px;border-radius:9px;color:var(--grijs);white-space:nowrap}
@@ -388,6 +410,32 @@ html.dkn .beginbanner{border:1px solid rgba(54,196,245,.45)}
 html.dkn .voet{background:#0d1017;color:rgba(255,255,255,.4)}
 html.dkn .voet b{color:rgba(255,255,255,.75)}
 html.dkn input[type=checkbox]{accent-color:#36c4f5}
+/* Patiëntkant: grotere, beter leesbare tekst (ook voor 50-plussers) */
+html.dkn body{font-size:16.5px}
+html.dkn .klein,html.dkn .groet,html.dkn .melding,html.dkn .notitie,html.dkn .advies,html.dkn .link,html.dkn .records,html.dkn .groei,html.dkn .lijst .item,html.dkn .stappen{font-size:15px}
+html.dkn .kop .sub{font-size:14px}
+html.dkn .tag,html.dkn .fase{font-size:13.5px}
+html.dkn .veld{font-size:14.5px}
+html.dkn .knop.sm,html.dkn .knop2.sm,html.dkn .kopknop{font-size:15px}
+html.dkn .cijfer span,html.dkn .cijfer .tegel-label,html.dkn .cijfer b small{font-size:14px}
+html.dkn .lampjes div{font-size:14.5px}
+html.dkn .tabbar button{font-size:13.5px}
+html.dkn .staaf .waarde{font-size:13px}
+html.dkn .staaf .label{font-size:12.5px}
+html.dkn .ts-kop{font-size:13.5px}
+html.dkn .ts-label{font-size:14.5px}
+html.dkn .gewichtchip{font-size:14px}
+html.dkn .voet{font-size:13.5px}
+html.dkn .cijfers{grid-template-columns:repeat(auto-fit,minmax(124px,1fr))}
+html.dkn .cijfer{min-width:0}
+html.dkn .ts-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+html.dkn .ts-tabs span{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:359px){html.dkn .ts-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}html.dkn .ts-tabs span{font-size:15px}}
+@media (max-width:520px){html.dkn.groot .ts-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}html.dkn.groot .ts-tabs span{font-size:15px}}
+html.dkn .videoknop{height:auto;min-height:46px;padding:8px 12px}
+/* Knop "Grotere letters": alles ±15% groter */
+html.dkn.groot body{zoom:1.15}
+.letterknop{min-width:46px}
 @media print{html.dkn body{background:#fff;color:#000}html.dkn .kaart{background:#fff;color:#000}}
 .voet{background:var(--paars-d);color:rgba(255,255,255,.5);font-size:12px;text-align:center;padding:12px 16px}
 .voet b{color:rgba(255,255,255,.85)}
@@ -408,8 +456,32 @@ const { useState, useEffect, useMemo } = React;
 const CONFIG = {
   SUPABASE_URL: "https://szunargvsmtzbbnmnghc.supabase.co",
   SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN6dW5hcmd2c210emJibm1uZ2hjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0Mzc5ODAsImV4cCI6MjA5NjAxMzk4MH0.LkGK2QmvcDdYgT5vRU9hPvn-sBUPVyNqH86v3R6PJ-U",
-  // Link naar het rooster in Virtuagym waar patiënten hun DKN-sportmoment inplannen. Leeg = knop wordt niet getoond.
-  VIRTUAGYM_URL: "https://fyziototaal.virtuagym.com/",
+  // Link naar Virtuagym voor een "Plan je volgende training in"-knop. Leeg = geen knop
+  // (patiënten komen nu vanuit Virtuagym naar deze tool).
+  VIRTUAGYM_URL: "",
+  // Uitlegfilmpjes per toestel (YouTube, Vimeo of een .mp4-bestand). Leeg = "Het filmpje komt binnenkort".
+  // Eén filmpje:       "Leg press": "https://youtu.be/xxxx",
+  // Meer filmpjes:     "Functional trainer": [
+  //                      { titel: "Zo stel je hem in", link: "https://youtu.be/xxxx" },
+  //                      { titel: "Pallof press", link: "https://youtu.be/yyyy" },
+  //                    ],
+  // Heet een titel precies zoals de oefening in het schema (bv. "Pallof press"),
+  // dan opent dat filmpje als eerste bij die oefening.
+  VIDEOS: {
+    "Leg press": "",
+    "Leg extension": "",
+    "Leg curl": "",
+    "Squat": "",
+    "Abductor": "",
+    "Adductor": "",
+    "Bench press": "",
+    "Shoulder press": "",
+    "Lat pulldown": "",
+    "Pec fly / Reverse fly": "",
+    "Abdominal crunch": "",
+    "Back extension": "",
+    "Functional trainer": "",
+  },
 };
 const DEMO = !CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY;
 
@@ -971,6 +1043,13 @@ function zetThema(dkn) {
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dkn ? "#121620" : "#82176D");
 }
 
+/* Grotere letters aan/uit (onthouden op dit apparaat) */
+function LetterKnop() {
+  const [groot, setGroot] = useState(() => veilig.lees("ftsg_groot", false));
+  useEffect(() => { document.documentElement.classList.toggle("groot", !!groot); veilig.schrijf("ftsg_groot", !!groot); }, [groot]);
+  return <button className="kopknop letterknop" onClick={() => setGroot(!groot)} aria-pressed={!!groot} aria-label={groot ? "Gewone letters" : "Grotere letters"} title={groot ? "Gewone letters" : "Grotere letters"}>{groot ? "A−" : "A+"}</button>;
+}
+
 function PatientApp() {
   useEffect(() => { zetThema(true); }, []);
   const [sessie, setSessie] = useState(null); // {patient, code, pin}
@@ -1074,7 +1153,7 @@ function PatientLogin({ onLogin }) {
           )}
         </div>
         {DEMO && <div className="melding">Demomodus. Probeer: <b>ANNA21</b> / 4821 (Basis), <b>MARK75</b> / 1975 (Medium), <b>SANN07</b> / 3307 (Sport), <b>PIET10</b> / 6610 (fase klaar).</div>}
-        <p style={{ textAlign: "center" }}><a className="link" href="#fysio" style={{ fontSize: 13, color: "var(--grijs)" }}>Inloggen als fysiotherapeut</a></p>
+        <p style={{ textAlign: "center" }}><a className="link" href="#fysio" style={{ fontSize: 14, color: "var(--grijs)" }}>Inloggen als fysiotherapeut</a></p>
       </main>
       <Voet />
     </>
@@ -1087,7 +1166,7 @@ function PatientOmgeving({ sessie, setSessie, uitloggen }) {
   const zetPatient = (np) => setSessie({ ...sessie, patient: np });
   return (
     <>
-      <Kop titel={`Hoi ${voornaam(p.name)}`} sub={<>Fase {p.phase}</>} smal rechts={<button className="kopknop" onClick={uitloggen}>Afmelden</button>} />
+      <Kop titel={`Hoi ${voornaam(p.name)}`} sub={<>Fase {p.phase}</>} smal rechts={<div style={{ display: "flex", gap: 8 }}><LetterKnop /><button className="kopknop" onClick={uitloggen}>Afmelden</button></div>} />
       <main className="inhoud wrap smal">
         {tab === "vandaag" && <Vandaag sessie={sessie} zetPatient={zetPatient} uitloggen={uitloggen} />}
         {tab === "voortgang" && <Voortgang p={p} />}
@@ -1290,6 +1369,13 @@ function Vandaag({ sessie, zetPatient, uitloggen }) {
   const [opslaan, setOpslaan] = useState(false);
   const session = useMemo(() => buildSession(p), [p.id, p.phase, p.session]);
   const aantal = Object.keys(results).length;
+  // Volgorde van vandaag (bv. als een toestel bezet is). Geldt alleen voor deze training.
+  const [volgorde, setVolgorde] = useState(() => session.map((_, i) => i));
+  useEffect(() => { setVolgorde(session.map((_, i) => i)); }, [session]);
+  const [sorteren, setSorteren] = useState(false);
+  const orde = volgorde.length === session.length ? volgorde : session.map((_, i) => i);
+  const volgendeOpen = (n) => orde.find((i) => !n[session[i].machine]);
+  const schuif = (pos, d) => { const v = [...orde]; const t = v[pos]; v[pos] = v[pos + d]; v[pos + d] = t; setVolgorde(v); };
 
   const [startTijd, setStartTijd] = useState(null);
   const [resultaat, setResultaat] = useState(null);
@@ -1353,12 +1439,18 @@ function Vandaag({ sessie, zetPatient, uitloggen }) {
   );
 
   if (scherm === "oefening") return (
-    <Oefening key={idx} p={p} ex={session[idx]} nr={idx + 1} totaal={session.length} start={results[session[idx].machine]}
+    <Oefening key={idx} p={p} ex={session[idx]} nr={orde.indexOf(idx) + 1} totaal={session.length} start={results[session[idx].machine]}
       terug={() => setScherm("overzicht")}
+      anderen={orde.filter((i) => i !== idx && !results[session[i].machine]).map((i) => ({ i, oef: session[i].oef, sub: session[i].oef !== machineLabel(session[i].machine) ? machineLabel(session[i].machine) : "", inst: session[i].ontbreekt ? "" : instLabel(session[i]) }))}
+      wissel={(i) => {
+        // gekozen toestel komt nu, de huidige oefening schuift erachter
+        const v = orde.filter((x) => x !== i); v.splice(v.indexOf(idx), 0, i); setVolgorde(v);
+        setIdx(i); window.scrollTo(0, 0);
+      }}
       bewaar={(r) => {
         const n = { ...results, [session[idx].machine]: r }; setResults(n);
-        const v = session.findIndex((e) => !n[e.machine]);
-        if (v === -1) setScherm("overzicht"); else setIdx(v);
+        const v = volgendeOpen(n);
+        if (v === undefined) setScherm("overzicht"); else setIdx(v);
         window.scrollTo(0, 0);
       }} />
   );
@@ -1371,24 +1463,41 @@ function Vandaag({ sessie, zetPatient, uitloggen }) {
       <div className="titel">Training {p.session} van {totaal(p)}</div>
       <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 14 }}><Fase f={p.phase} /><span className="klein">Week {week} van {p.weken}{p.freq > 1 ? ` · training ${sessieInfo(p, p.session).slot} van de week` : ""}</span></div>
       {week <= IJK_WEKEN
-        ? <p className="notitie" style={{ marginBottom: 14 }}>Week {week} van 3: we zoeken samen je juiste gewicht. Geef na elke oefening aan hoe het voelde.</p>
+        ? <p className="notitie" style={{ marginBottom: 14 }}>Week {week} van 3: we zoeken samen je juiste gewicht. Geef na elke set aan hoe het voelde.</p>
         : <p className="notitie" style={{ marginBottom: 14 }}>Je schema bouwt nu elke week automatisch een beetje op. Na de oefeningen hoef je niets meer in te vullen.</p>}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "0 0 8px", gap: 8 }}>
+        <span className="klein">{sorteren ? "Zet de toestellen in de volgorde waarin je ze doet." : "Toestel bezet? Tik op een ander toestel of pas de volgorde aan."}</span>
+        <button className="knop2 sm" onClick={() => setSorteren(!sorteren)}>{sorteren ? "Klaar" : "Volgorde aanpassen"}</button>
+      </div>
+      {sorteren ? (
+        <div className="kaart" style={{ padding: "6px 14px" }}>
+          {orde.map((i, pos) => { const ex = session[i]; return (
+            <div key={ex.machine} className="volgrij">
+              <span className={`stap ${results[ex.machine] ? "klaar" : ""}`}>{results[ex.machine] ? "✓" : pos + 1}</span>
+              <span style={{ flex: 1, minWidth: 0 }}><b style={{ fontWeight: 600 }}>{ex.oef}</b>{ex.oef !== machineLabel(ex.machine) && <><br /><span className="klein">{machineLabel(ex.machine)}</span></>}</span>
+              <button className="pijl" disabled={pos === 0} onClick={() => schuif(pos, -1)} aria-label={`${ex.oef} omhoog`}>↑</button>
+              <button className="pijl" disabled={pos === orde.length - 1} onClick={() => schuif(pos, 1)} aria-label={`${ex.oef} omlaag`}>↓</button>
+            </div>
+          ); })}
+        </div>
+      ) : (
       <div className="kaart oeflijst" style={{ padding: "6px 14px" }}>
-        {session.map((ex, i) => (
-          <button key={ex.machine} onClick={() => { setIdx(i); setScherm("oefening"); window.scrollTo(0, 0); }}>
-            <span className={`stap ${results[ex.machine] ? "klaar" : ""}`}>{results[ex.machine] ? "✓" : i + 1}</span>
+        {orde.map((i, pos) => { const ex = session[i]; return (
+          <button key={ex.machine} onClick={() => { if (!startTijd) setStartTijd(Date.now()); setIdx(i); setScherm("oefening"); window.scrollTo(0, 0); }}>
+            <span className={`stap ${results[ex.machine] ? "klaar" : ""}`}>{results[ex.machine] ? "✓" : pos + 1}</span>
             <span style={{ flex: 1 }}><b style={{ fontWeight: 600 }}>{ex.oef}</b>{ex.oef !== machineLabel(ex.machine) && <><br /><span className="klein">{machineLabel(ex.machine)}</span></>}</span>
             <span style={{ textAlign: "right", whiteSpace: "nowrap" }}>
               <span style={{ display: "block", fontWeight: 700, color: ex.ontbreekt ? "var(--grijs)" : "var(--paars)", fontSize: ex.ontbreekt ? 13 : 15 }}>{ex.ontbreekt ? "vraag je fysio" : instLabel(ex)}</span>
-              <span className="klein" style={{ fontSize: 11.5 }}>{ex.mode}</span>
+              <span className="klein" style={{ fontSize: 13.5 }}>{ex.mode}</span>
             </span>
           </button>
-        ))}
+        ); })}
       </div>
+      )}
       {fout && <div className="melding fout">{fout}</div>}
       <div style={{ display: "grid", gap: 10 }}>
         {aantal < session.length
-          ? <button className="knop vol" onClick={() => { if (!startTijd) setStartTijd(Date.now()); setIdx(session.findIndex((e) => !results[e.machine])); setScherm("oefening"); window.scrollTo(0, 0); }}>{aantal ? "Verder met training" : "Start training"}</button>
+          ? <button className="knop vol" onClick={() => { if (!startTijd) setStartTijd(Date.now()); setIdx(volgendeOpen(results)); setSorteren(false); setScherm("oefening"); window.scrollTo(0, 0); }}>{aantal ? "Verder met training" : "Start training"}</button>
           : <button className="knop vol" disabled={opslaan} onClick={afronden}>{opslaan ? "Bezig met opslaan…" : "Training afronden"}</button>}
         {aantal > 0 && aantal < session.length && <button className="knop2" disabled={opslaan} onClick={afronden}>Stoppen en opslaan</button>}
       </div>
@@ -1448,7 +1557,46 @@ function IetsMelden({ sessie, zetPatient }) {
   );
 }
 
-function Oefening({ p, ex, nr, totaal, start, terug, bewaar }) {
+/* Uitlegfilmpje: YouTube, Vimeo of los videobestand */
+function videoBron(url) {
+  if (!url) return null;
+  let m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+  if (m) return { soort: "iframe", src: `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&playsinline=1` };
+  m = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+))?/);
+  if (m) return { soort: "iframe", src: `https://player.vimeo.com/video/${m[1]}${m[2] ? `?h=${m[2]}` : ""}` };
+  if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url)) return { soort: "video", src: url };
+  return { soort: "link", src: url };
+}
+function videoLijst(toestel) {
+  const v = (CONFIG.VIDEOS || {})[toestel];
+  const l = Array.isArray(v) ? v : v ? [v] : [];
+  return l.map((x, i) => (typeof x === "string" ? { titel: l.length > 1 ? `Filmpje ${i + 1}` : "", link: x } : { titel: x.titel || `Filmpje ${i + 1}`, link: x.link || x.url || "" })).filter((x) => x.link);
+}
+function VideoUitleg({ toestel, oef, sluit }) {
+  const lijst = videoLijst(toestel);
+  const [keus, setKeus] = useState(() => Math.max(0, lijst.findIndex((x) => oef && x.titel.toLowerCase() === String(oef).toLowerCase())));
+  const bron = lijst.length ? videoBron(lijst[keus].link) : null;
+  return ReactDOM.createPortal(
+    <div className="lampje-bg" role="dialog" aria-modal="true" aria-label={`Uitleg ${toestel}`} onClick={(e) => e.target === e.currentTarget && sluit()}>
+      <div className="lampje-doos breed">
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 12 }}>
+          <h2 style={{ margin: 0, fontSize: 20 }}>Uitleg {toestel}</h2>
+          <button className="knop2 sm" onClick={sluit}>Sluiten</button>
+        </div>
+        {lijst.length > 1 && (
+          <div className="video-keuze" role="tablist">
+            {lijst.map((x, i) => <button key={i} role="tab" aria-selected={i === keus} className={i === keus ? "aan" : ""} onClick={() => setKeus(i)}>{x.titel}</button>)}
+          </div>
+        )}
+        {!bron && <p style={{ margin: 0, lineHeight: 1.5 }}>Het uitlegfilmpje voor dit toestel komt binnenkort. Weet je niet hoe je het toestel instelt? Vraag het gerust aan je fysiotherapeut.</p>}
+        {bron && bron.soort === "iframe" && <div className="video-doos"><iframe key={bron.src} src={bron.src} title={`Uitleg ${toestel}`} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen /></div>}
+        {bron && bron.soort === "video" && <div className="video-doos"><video key={bron.src} src={bron.src} controls playsInline autoPlay /></div>}
+        {bron && bron.soort === "link" && <a className="knop" style={{ display: "block", textAlign: "center", textDecoration: "none" }} href={bron.src} target="_blank" rel="noopener">Open het filmpje</a>}
+      </div>
+    </div>, document.body);
+}
+
+function Oefening({ p, ex, nr, totaal, start, terug, bewaar, anderen = [], wissel }) {
   const [gedaan, setGedaan] = useState(start ? ex.sets : 0);
   const [fb, setFb] = useState(start?.fb || null);
   const [pijn, setPijn] = useState(start ? start.pain : ex.ijk ? null : false);
@@ -1489,6 +1637,8 @@ function Oefening({ p, ex, nr, totaal, start, terug, bewaar }) {
   const laatsteFb = laatsteIdx >= 0 ? sd[laatsteIdx].fb : null;
 
   const [lampje, setLampje] = useState(true);
+  const [video, setVideo] = useState(false);
+  const [kiesAnder, setKiesAnder] = useState(false);
 
   return (
     <div className="fade">
@@ -1506,10 +1656,23 @@ function Oefening({ p, ex, nr, totaal, start, terug, bewaar }) {
           </div>
         </div>, document.body
       )}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+      {video && <VideoUitleg toestel={ex.toestel} oef={ex.oef} sluit={() => setVideo(false)} />}
+      {kiesAnder && ReactDOM.createPortal(
+        <div className="lampje-bg" role="dialog" aria-modal="true" onClick={(e) => e.target === e.currentTarget && setKiesAnder(false)}>
+          <div className="lampje-doos" style={{ textAlign: "left" }}>
+            <h2 style={{ margin: "0 0 6px", fontSize: 20 }}>Kies een ander toestel</h2>
+            <p className="klein" style={{ margin: 0 }}>Is dit toestel bezet? Doe eerst een ander toestel. Deze oefening blijft op je lijst staan.</p>
+            <div className="wissellijst">
+              {anderen.map((a) => <button key={a.i} onClick={() => { setKiesAnder(false); wissel(a.i); }}><span><b style={{ fontWeight: 600 }}>{a.oef}</b>{a.sub && <><br /><span className="klein">{a.sub}</span></>}</span><span style={{ fontWeight: 700, whiteSpace: "nowrap" }}>{a.inst}</span></button>)}
+            </div>
+            <button className="knop2" style={{ width: "100%" }} onClick={() => setKiesAnder(false)}>Annuleren</button>
+          </div>
+        </div>, document.body)}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, gap: 8, flexWrap: "wrap" }}>
         <button className="knop2 sm" onClick={terug}>← Overzicht</button>
         <span className="klein">Oefening {nr} van {totaal}</span>
       </div>
+      {anderen.length > 0 && wissel && <button className="link" style={{ display: "block", margin: "-4px 0 12px", fontSize: 15.5 }} onClick={() => setKiesAnder(true)}>Toestel bezet? Kies een ander toestel</button>}
       <div className="kaart" style={{ borderTop: `6px solid ${faseKleur(p.phase)}` }}>
         <span className="tag b">{machineLabel(ex.machine)}</span>
         <h2 style={{ fontSize: 24, color: "var(--tekst)", margin: "8px 0 10px", lineHeight: 1.2 }}>{ex.oef}</h2>
@@ -1527,6 +1690,7 @@ function Oefening({ p, ex, nr, totaal, start, terug, bewaar }) {
             </div>
           )}
           <div className="klein" style={{ marginTop: 10 }}>{mi.plain}</div>
+          <button className="videoknop" onClick={() => setVideo(true)}><span className="play" aria-hidden="true">▶</span>Bekijk de uitleg van dit toestel</button>
         </div>
         <div className="cijfers">
           <Tegel icoon="sets" label="Sets" waarde={ex.sets} />
@@ -1630,12 +1794,12 @@ function TestBalken({ p }) {
   const max = Math.max(1, ...rijen.flatMap(([k]) => th.map((t) => getal(t.tests[k]) || 0)));
   return (
     <div>
-      <div style={{ display: "flex", gap: 14, fontSize: 12, marginBottom: 10, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 14, fontSize: 14, marginBottom: 10, flexWrap: "wrap" }}>
         {th.map((t, i) => <span key={i}><i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 3, marginRight: 5, background: i === th.length - 1 ? "var(--paars)" : "var(--staaf-oud)" }} />{t.label}</span>)}
       </div>
       {rijen.map(([k, l]) => (
         <div key={k} style={{ marginBottom: 10 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}><span>{l}</span><b>{th.map((t) => getal(t.tests[k]) ?? "–").join(" → ")} kg</b></div>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 15 }}><span>{l}</span><b>{th.map((t) => getal(t.tests[k]) ?? "–").join(" → ")} kg</b></div>
           {th.map((t, i) => (
             <div key={i} style={{ height: 8, borderRadius: 99, background: "var(--spoor)", marginTop: 3 }}>
               <div style={{ height: "100%", borderRadius: 99, width: `${((getal(t.tests[k]) || 0) / max) * 100}%`, background: i === th.length - 1 ? "var(--grad)" : "var(--staaf-oud)" }} />
@@ -1726,7 +1890,7 @@ function Voortgang({ p }) {
           {PHASES.map((f) => { const i = PHASES.indexOf(f), nu = PHASES.indexOf(p.phase); return (
             <div key={f} style={{ flex: 1, textAlign: "center" }}>
               <div style={{ height: 8, borderRadius: 99, background: i <= nu ? faseKleur(f) : "var(--spoor)" }} />
-              <div style={{ fontSize: 11.5, marginTop: 4, fontWeight: i === nu ? 700 : 400, color: i === nu ? "var(--tekst)" : "var(--grijs)" }}>{f}</div>
+              <div style={{ fontSize: 13, marginTop: 4, fontWeight: i === nu ? 700 : 400, color: i === nu ? "var(--tekst)" : "var(--grijs)" }}>{f}</div>
             </div>); })}
         </div>
       </div>
