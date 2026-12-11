@@ -1,7 +1,7 @@
 {
-  "name": "SmartGym · Fyzio Totaal",
-  "short_name": "SmartGym",
-  "description": "Jouw trainingsschema voor de SmartGym van Fyzio Totaal",
+  "name": "DKN · Fyzio Totaal",
+  "short_name": "DKN",
+  "description": "Jouw DKN-trainingsschema van Fyzio Totaal",
   "start_url": "./smartgym.html",
   "scope": "./",
   "display": "standalone",

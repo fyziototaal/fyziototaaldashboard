@@ -1,11 +1,11 @@
-<!-- APP_VERSION: 2026-12-08.3 -->
+<!-- APP_VERSION: 2026-12-11.3 -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
 <script>
 /* Versiecheck: altijd de nieuwste versie laden (moet het eerste script blijven) */
 (function () {
-  var APP_VERSION = "2026-12-08.3";
+  var APP_VERSION = "2026-12-11.3";
   window.APP_VERSION = APP_VERSION;
   try {
     var al = new URLSearchParams(location.search).has("_v");
@@ -29,7 +29,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="SmartGym">
+<meta name="apple-mobile-web-app-title" content="DKN">
 <link rel="manifest" href="smartgym.webmanifest">
 <link rel="apple-touch-icon" href="smartgym-icon-180.png">
 <link rel="icon" type="image/png" href="smartgym-icon-192.png">
@@ -46,7 +46,7 @@ window.addEventListener("appinstalled", function () { window.__installEvt = null
 if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("smartgym-sw.js").catch(function () {}); }); }
 </script>
 <meta name="robots" content="noindex, nofollow">
-<title>SmartGym · Fyzio Totaal</title>
+<title>DKN · Fyzio Totaal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -198,6 +198,27 @@ table.t tr.klik:hover td{background:#faf6f9}
 .metingen{display:grid;gap:10px}
 .meting-blok{border:1px solid var(--rand);border-radius:14px;padding:8px 10px;display:grid;gap:4px}
 .meting-blokkop{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:2px}
+.stappenbalk{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 16px;flex-wrap:wrap}
+.stappenbalk li{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;background:#fff;border:1.5px solid var(--rand);font-weight:600;font-size:14px;color:var(--grijs)}
+.stappenbalk li span{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--bg);font-size:13px}
+.stappenbalk li.nu{border-color:var(--paars);color:var(--paars)}
+.stappenbalk li.nu span{background:var(--paars);color:#fff}
+.stappenbalk li.klaar span{background:var(--groen,#2e9e5b);color:#fff}
+.ronde-lijst{display:grid;gap:0}
+.ronde-rij{display:grid;grid-template-columns:minmax(0,1.3fr) 110px minmax(0,1.6fr);grid-template-areas:"naam kg fb" "naam kg start";gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--rand)}
+.ronde-naam{grid-area:naam}.ronde-kg{grid-area:kg;display:flex;flex-direction:column;gap:2px}.ronde-fb{grid-area:fb}.ronde-start{grid-area:start;min-height:18px}
+.ronde-kg input{height:44px;border-radius:10px;border:1.5px solid var(--rand);padding:0 10px;font-size:17px;font-weight:700;width:100%;font-family:inherit}
+.ronde-fb button{height:44px;font-size:14px}
+@media (max-width:620px){.ronde-rij{grid-template-columns:minmax(0,1fr) 110px;grid-template-areas:"naam kg" "fb fb" "start start"}}
+.vraagblok{margin-top:16px;padding:16px;border-radius:14px;background:var(--bg)}
+.checklijst{display:grid;gap:12px;margin-bottom:12px}
+.checkpunt{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;background:var(--bg)}
+.checkpunt input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--paars)}
+.meting-blok.niet{opacity:.85}
+.meting-blok.niet b{color:var(--grijs);text-decoration:line-through}
+.niet-getest{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:8px;margin-top:8px}
+.niet-getest select,.niet-getest input{height:40px;border-radius:10px;border:1.5px solid var(--rand);padding:0 10px;font-family:inherit;font-size:14px;min-width:0;background:#fff}
+@media (max-width:560px){.niet-getest{grid-template-columns:1fr}}
 .meting-een{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--grijs);cursor:pointer}
 .meting-een input{accent-color:var(--paars);width:16px;height:16px}
 .meting-lsi{padding:0 8px 4px}
@@ -459,6 +480,8 @@ const CONFIG = {
   // Link naar Virtuagym voor een "Plan je volgende training in"-knop. Leeg = geen knop
   // (patiënten komen nu vanuit Virtuagym naar deze tool).
   VIRTUAGYM_URL: "",
+  // E-mailadres van Ellen (Virtuagym-accounts). Leeg = de tester vult het zelf in de mail in.
+  ELLEN_MAIL: "secretariaat@fyziototaal.nl",
   // Uitlegfilmpjes per toestel (YouTube, Vimeo of een .mp4-bestand). Leeg = "Het filmpje komt binnenkort".
   // Eén filmpje:       "Leg press": "https://youtu.be/xxxx",
   // Meer filmpjes:     "Functional trainer": [
@@ -477,7 +500,8 @@ const CONFIG = {
     "Bench press": "",
     "Shoulder press": "",
     "Lat pulldown": "",
-    "Pec fly / Reverse fly": "",
+    "Seated row": "",
+    "Seated chest clamp / Seated fly": "",
     "Abdominal crunch": "",
     "Back extension": "",
     "Functional trainer": "",
@@ -502,9 +526,9 @@ const INT_OPTIES = Array.from({ length: 11 }, (_, i) => i);
 const REST_OPTIES = [0, 15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240];
 const intTekst = (n) => `${n} op een schaal van 0 (heel licht) tot 10 (maximaal)`;
 // Alle toestellen. Welke een patiënt per training doet, bepaalt de fysio.
-const TOESTELLEN = ["Leg press", "Leg extension", "Leg curl", "Squat", "Abductor", "Adductor", "Bench press", "Shoulder press", "Lat pulldown", "Pec fly / Reverse fly", "Abdominal crunch", "Back extension", "Functional trainer"];
+const TOESTELLEN = ["Leg press", "Leg extension", "Leg curl", "Squat", "Abductor", "Adductor", "Bench press", "Shoulder press", "Lat pulldown", "Seated row", "Seated chest clamp / Seated fly", "Abdominal crunch", "Back extension", "Functional trainer"];
 const FT = "Functional trainer";
-const FLY = "Pec fly / Reverse fly"; // één toestel, twee oefeningen: kies per training
+const FLY = "Seated chest clamp / Seated fly"; // één toestel, twee oefeningen: kies per training (vroeger "Pec fly / Reverse fly")
 const FREQ_OPTIES = [1, 2, 3, 4, 5];
 const STD_FREQ = 2, STD_WEKEN = 6, STD_SETS = 3, STD_REPS = 10;
 // Week 1 t/m 3: juiste gewicht bepalen met feedback van de patiënt. Daarna: graded activity, vaste opbouw per week.
@@ -555,6 +579,12 @@ const PLAN = {
     Sport: ["Lat pulldown zwaar", "C", null, false, "Zwaar en krachtig trekken, gecontroleerd terug."],
     Performance: ["Lat pulldown explosief", "El", null, false, "Explosief trekken, terug laten veren."],
   },
+  "Seated row": {
+    Basis: ["Seated row", "C", null, false, "Rechtop zitten, borst tegen het kussen. Ellebogen langs je lichaam naar achteren, schouderbladen naar elkaar."],
+    Medium: ["Seated row", "C", null, true, "Gecontroleerd trekken, 2 tellen terug."],
+    Sport: ["Seated row zwaar", "C", null, false, "Zwaar en krachtig trekken, gecontroleerd terug."],
+    Performance: ["Seated row explosief", "El", null, false, "Explosief trekken, terug laten veren."],
+  },
   "Abdominal crunch": {
     Basis: ["Abdominal crunch", "I", "Traag", false, "Rustig naar voren buigen vanuit je buik en gecontroleerd terug."],
     Medium: ["Abdominal crunch", "C", null, false, "Over het hele bereik naar voren buigen, gecontroleerd terug."],
@@ -597,19 +627,19 @@ const PLAN = {
     Sport: ["Shoulder press zwaar", "C", null, false, "Zwaar en krachtig omhoog, gecontroleerd terug."],
     Performance: ["Shoulder press explosief", "El", null, false, "Explosief omhoog, terug laten veren."],
   },
-  "Pec fly / Reverse fly": {
-    Basis: ["Reverse fly", "C", null, false, "Armen naar achter openen, schouderbladen naar elkaar. Licht en rustig."],
-    Medium: ["Reverse fly", "E+", null, false, "Openen normaal, terugkeren langzaam afremmen."],
-    Sport: ["Reverse fly zwaar", "C", null, false, "Krachtig openen, schouders laag."],
-    Performance: ["Reverse fly snel", "I", "Snel", false, "Zo snel mogelijk openen."],
+  "Seated chest clamp / Seated fly": {
+    Basis: ["Seated fly", "C", null, false, "Armen naar achter openen, schouderbladen naar elkaar. Licht en rustig."],
+    Medium: ["Seated fly", "E+", null, false, "Openen normaal, terugkeren langzaam afremmen."],
+    Sport: ["Seated fly zwaar", "C", null, false, "Krachtig openen, schouders laag."],
+    Performance: ["Seated fly snel", "I", "Snel", false, "Zo snel mogelijk openen."],
   },
 };
 /* Standen zoals ze op het scherm van het DKN-toestel staan */
 const PECFLY = {
-  Basis: ["Pec fly", "C", null, false, "Armen licht gebogen voor je borst naar elkaar toe brengen, rustig terug. Schouders laag."],
-  Medium: ["Pec fly", "E+", null, false, "Naar elkaar toe gaat normaal, het terugkeren langzaam afremmen."],
-  Sport: ["Pec fly zwaar", "C", null, false, "Krachtig naar elkaar toe, gecontroleerd terug. Schouders laag."],
-  Performance: ["Pec fly snel", "I", "Snel", false, "Zo snel en krachtig mogelijk naar elkaar toe."],
+  Basis: ["Seated chest clamp", "C", null, false, "Armen licht gebogen voor je borst naar elkaar toe brengen, rustig terug. Schouders laag."],
+  Medium: ["Seated chest clamp", "E+", null, false, "Naar elkaar toe gaat normaal, het terugkeren langzaam afremmen."],
+  Sport: ["Seated chest clamp zwaar", "C", null, false, "Krachtig naar elkaar toe, gecontroleerd terug. Schouders laag."],
+  Performance: ["Seated chest clamp snel", "I", "Snel", false, "Zo snel en krachtig mogelijk naar elkaar toe."],
 };
 const MODES = ["Standard", "Eccentric", "Isokinetic", "Elastic"];
 const MODE_INFO = {
@@ -638,7 +668,7 @@ function instLabel(ex) {
 const TESTS = [
   ["legpress", "Leg press"], ["legext", "Leg extension"], ["legcurl", "Leg curl"], ["squat", "Squat"],
   ["abd", "Abductor"], ["add", "Adductor"], ["bench", "Bench press"], ["shoulder", "Shoulder press"],
-  ["lat", "Lat pulldown"], ["pecfly", "Pec fly"], ["pecdec", "Reverse fly"], ["buik", "Abdominal crunch"], ["rug", "Back extension"], ["ft", "Functional trainer"],
+  ["lat", "Lat pulldown"], ["row", "Seated row"], ["pecfly", "Seated chest clamp"], ["pecdec", "Seated fly"], ["buik", "Abdominal crunch"], ["rug", "Back extension"], ["ft", "Functional trainer"],
 ];
 const getal = (v) => (v === "" || v == null || isNaN(Number(v)) ? null : Number(v));
 /* oude gegevens (abductie-adductie / abd-back als één toestel) omzetten */
@@ -665,9 +695,11 @@ function normPatient(p) {
   out.freq = out.freq || STD_FREQ; out.weken = out.weken || STD_WEKEN;
   out.trainingen = Array.from({ length: out.freq }, (_, i) => out.trainingen[i] || []);
   // oude namen Buik/Rug -> Abdominal crunch/Back extension
-  const hernoem = (x) => (typeof x === "string" ? x.replace(/^Buik(?=$|,| \d)/, "Abdominal crunch").replace(/^Rug(?=$|,| \d)/, "Back extension").replace(/^Pec dec retro(?=$| \d)/, FLY).replace(/^Pec dec retro(?=,)/, "Reverse fly") : x);
-  // toestelnamen (niet de oefeningnamen): Pec dec retro / Reverse fly -> Pec fly / Reverse fly
-  const hernoemToestel = (x) => (typeof x === "string" ? hernoem(x).replace(/^Reverse fly(?=$| \d)/, FLY) : x);
+  // oefeningnamen: Pec fly -> Seated chest clamp, Reverse fly / Pec dec retro -> Seated fly
+  const hernoem = (x) => (typeof x === "string" ? x.replace(/^Buik(?=$|,| \d)/, "Abdominal crunch").replace(/^Rug(?=$|,| \d)/, "Back extension")
+    .replace(/^Pec dec retro(?=,)/, "Seated fly").replace(/^Reverse fly(?=$|,|:| zwaar| snel)/, "Seated fly").replace(/^Pec fly(?! \/)(?=$|,|:| zwaar| snel)/, "Seated chest clamp") : x);
+  // toestelnamen (vóór de oefeningnamen): Pec dec retro / Reverse fly / Pec fly / Reverse fly -> FLY
+  const hernoemToestel = (x) => (typeof x === "string" ? hernoem(x.replace(/^(Pec fly \/ Reverse fly|Reverse fly|Pec dec retro)(?=$| \d)/, FLY)) : x);
   out.trainingen = out.trainingen.map((t) => t.map(hernoemToestel));
   ["refOverride", "instelling", "corrections", "ftEigen"].forEach((k) => {
     out[k] = Object.fromEntries(Object.entries(out[k] || {}).map(([naam, v]) => [hernoemToestel(naam), v]));
@@ -699,7 +731,7 @@ const CRITERIA = {
 /* Testwaarden. Sleutels: "legpress" (beide kanten), "legpress:L" / "legpress:R" (eenzijdig),
    "ft:Chest press" (functional trainer per oefening, ook eenzijdig mogelijk: "ft:Chest press:L"). */
 const TESTKEY = { "Leg press": "legpress", "Leg extension": "legext", "Leg curl": "legcurl", Squat: "squat", Abductor: "abd", Adductor: "add",
-  "Bench press": "bench", "Shoulder press": "shoulder", "Lat pulldown": "lat", "Abdominal crunch": "buik", "Back extension": "rug", "Functional trainer": "ft" };
+  "Bench press": "bench", "Shoulder press": "shoulder", "Lat pulldown": "lat", "Seated row": "row", "Abdominal crunch": "buik", "Back extension": "rug", "Functional trainer": "ft" };
 function testWaarde(t, k) {
   const g = (x) => getal(t[x]);
   if (g(k) != null) return { v: g(k) };
@@ -708,10 +740,15 @@ function testWaarde(t, k) {
   return { v: Math.min(...[L, R].filter((x) => x != null)), L, R, perKant: true }; // eenzijdig getest: zwakste kant is het uitgangspunt
 }
 const ftTestNamen = (t) => [...new Set(Object.keys(t || {}).map((k) => (k.match(/^ft:(.+?)(?::[LR])?$/) || [])[1]).filter(Boolean))];
-/* referentiewaarde (geschatte 1RM) per toestel; null = niet getest */
-function refInfo(m, t, variant, ftNaam) {
+/* testsleutel bij een toestel (+ variant / eigen oefening) */
+function testKeyVoor(m, t, variant, ftNaam) {
   let k = m === FLY ? (variant === "pec" ? "pecfly" : "pecdec") : TESTKEY[m];
   if (m === FT && ftNaam) { const n = ftTestNamen(t).find((x) => x.toLowerCase() === String(ftNaam).trim().toLowerCase()); if (n) k = "ft:" + n; }
+  return k;
+}
+/* referentiewaarde (geschatte 1RM) per toestel; null = niet getest */
+function refInfo(m, t, variant, ftNaam) {
+  const k = testKeyVoor(m, t, variant, ftNaam);
   const r = testWaarde(t, k);
   if (r) return r;
   if (m === "Shoulder press") { const b = testWaarde(t, "bench"); return b ? { v: b.v * 0.6 } : null; }
@@ -734,6 +771,24 @@ function voegTestsSamen(oud, nieuw) {
   return { ...uit, ...nieuw };
 }
 const round25 = (x) => Math.max(2.5, Math.round(x / 2.5) * 2.5);
+/* ---------- Intake: trainingsronde op basis van de test ---------- */
+const TEST_TOESTEL = { pecfly: FLY, pecdec: FLY, ...Object.fromEntries(Object.entries(TESTKEY).map(([m, k]) => [k, m])) };
+// percentage van de testwaarde voor week 1 (zelfde regels als het schema)
+function intakePct(phase, k, perKant) {
+  const m = k.startsWith("ft:") ? FT : TEST_TOESTEL[k];
+  let pc = WEEKS[phase][0][2];
+  if (phase === "Performance" && m === "Leg press") pc = 0.8;
+  if (phase === "Sport" && m === "Leg press" && !perKant) pc = pc * 0.45;
+  return pc;
+}
+// alle geteste toestellen met hun voorstel voor ronde 1
+function intakeLijst(p) {
+  const t = p.tests || {};
+  const keys = [...new Set(Object.keys(t).map((k) => k.replace(/:[LR]$/, "")))].sort((a, b) => testVolgorde(a) - testVolgorde(b));
+  return keys.map((k) => { const tw = testWaarde(t, k); if (!tw) return null; const pc = intakePct(p.phase, k, tw.perKant); return { k, naam: testLabel(k).replace(/^Functional trainer: /, "FT: "), pc, voorstel: round25(tw.v * pc), perKant: !!tw.perKant }; }).filter(Boolean);
+}
+const naGevoel = (kg, fb) => (fb === "licht" ? Math.max(kg + 2.5, round25(kg * (1 + STAP))) : fb === "zwaar" ? Math.max(2.5, Math.min(kg - 2.5, round25(kg * (1 - STAP)))) : kg);
+const NIET_REDENEN = ["Pijn of klachten", "Medische reden", "Niet nodig voor het doel", "Geen tijd", "Anders"];
 const machineLabel = (m) => m.replace(/ ([AB]|\d+)$/, "");
 const kg = (w) => String(w).replace(".", ",");
 
@@ -765,7 +820,9 @@ function buildSession(p, sessieNr) {
     const factor = corr.factor || 1;
     const handmatig = (p.refOverride || {})[key] != null;
     const ri = refInfo(m, p.tests || {}, inst.variant, eigen && eigen.naam) || {};
-    const ref = handmatig ? p.refOverride[key] : ri.v;
+    // startgewicht uit de intake (trainingsronde) gaat voor op het voorstel uit de test
+    const startRef = !handmatig ? (p.startRef || {})[testKeyVoor(m, p.tests || {}, inst.variant, eigen && eigen.naam)] : null;
+    const ref = handmatig ? p.refOverride[key] : startRef || ri.v;
     const metGewicht = mode === "Standard" || mode === "Eccentric";
     let kgv = null;
     if (metGewicht && ref) {
@@ -774,7 +831,7 @@ function buildSession(p, sessieNr) {
       kgv = handmatig ? round05(ruw) : round25(ruw);
     }
     return {
-      machine: key, toestel: m, oef, mode, sets: s, reps: r, pct: usePct, factor, handmatig,
+      machine: key, toestel: m, oef, mode, sets: s, reps: r, pct: usePct, factor, handmatig, uitIntake: !!startRef,
       kg: kgv, weight: kgv, conc: mode === "Eccentric" && kgv ? round05(kgv * ratio) : null, ratio, speed, level,
       eigen: !!(eigen && eigen.naam), instGewijzigd: Object.keys(inst).length > 0,
       ontbreekt: (metGewicht && !kgv) || (mode === "Elastic" && !level),
@@ -1026,7 +1083,7 @@ function Kop({ titel, sub, smal, rechts }) {
     </header>
   );
 }
-const Voet = () => <footer className="voet"><b>Fyzio Totaal</b> · SmartGym · versie {window.APP_VERSION}{DEMO ? " · demomodus" : ""}</footer>;
+const Voet = () => <footer className="voet"><b>Fyzio Totaal</b> · {document.documentElement.classList.contains("dkn") ? "DKN" : "SmartGym"} · versie {window.APP_VERSION}{DEMO ? " · demomodus" : ""}</footer>;
 
 /* ============================ App ============================ */
 function App() {
@@ -1075,9 +1132,9 @@ function PatientApp() {
 
   const uitloggen = () => { veilig.weg(ONTHOUD_KEY); setSessie(null); };
 
-  if (bezig) return <><Kop titel="SmartGym" sub="Fyzio Totaal" smal /><div className="inhoud wrap smal klein">Laden…</div><Voet /></>;
+  if (bezig) return <><Kop titel="DKN" sub="Fyzio Totaal" smal /><div className="inhoud wrap smal klein">Laden…</div><Voet /></>;
   if (!sessie && geenVerbinding) return (
-    <><Kop titel="SmartGym" sub="Fyzio Totaal" smal />
+    <><Kop titel="DKN" sub="Fyzio Totaal" smal />
       <main className="inhoud wrap smal fade"><div className="kaart" style={{ textAlign: "center" }}>
         <h2 style={{ color: "var(--tekst)" }}>Geen verbinding</h2>
         <p className="klein">Je bent nog steeds ingelogd, maar we kunnen je schema nu niet ophalen. Controleer je internet.</p>
@@ -1103,7 +1160,7 @@ function PatientLogin({ onLogin }) {
     catch (e) {
       setFout(e.message === "geblokkeerd" ? "Te vaak een verkeerde pincode. Probeer het over 15 minuten opnieuw of meld je bij de balie."
         : e.message === "verbinding" ? "Er is geen verbinding. Controleer je internet en probeer het opnieuw."
-        : "Deze code of pincode klopt niet. Controleer je kaartje of vraag je fysiotherapeut.");
+        : "Deze code of pincode klopt niet. Controleer de e-mail met je inloggegevens of vraag je fysiotherapeut.");
       setPin("");
     }
     setBezig(false);
@@ -1118,13 +1175,13 @@ function PatientLogin({ onLogin }) {
 
   return (
     <>
-      <Kop titel="SmartGym" sub="Fyzio Totaal" smal />
+      <Kop titel="DKN" sub="Fyzio Totaal" smal />
       <main className="inhoud wrap smal fade">
         <div className="kaart" style={{ textAlign: "center", paddingTop: 24 }}>
           {stap === "code" ? (
             <>
               <h2 style={{ fontSize: 22, color: "var(--tekst)" }}>Welkom</h2>
-              <p className="klein" style={{ marginTop: 0 }}>Vul de code in die op je SmartGym-kaartje staat.</p>
+              <p className="klein" style={{ marginTop: 0 }}>Vul de code in die je van ons per e-mail hebt gekregen.</p>
               <label className="veld" style={{ textAlign: "left", margin: "16px 0" }}>Jouw code
                 <input className="codeinvoer" size={6} value={code} maxLength={6} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false}
                   onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
@@ -1329,14 +1386,14 @@ function BannerBeginscherm() {
 function Beginscherm({ compact, sluit }) {
   const { kan, klaar, installeer, ios } = useInstall();
   const [stappen, setStappen] = useState(false);
-  if (klaar) return compact ? null : <div className="kaart"><h2>Op je beginscherm</h2><p className="klein" style={{ margin: 0 }}>✓ De SmartGym staat op je beginscherm. Je opent hem voortaan met het icoontje.</p></div>;
+  if (klaar) return compact ? null : <div className="kaart"><h2>Op je beginscherm</h2><p className="klein" style={{ margin: 0 }}>✓ De DKN-app staat op je beginscherm. Je opent hem voortaan met het icoontje.</p></div>;
   const klik = async () => { if (kan) await installeer(); else setStappen(true); };
   return (
     <div className={`kaart ${compact ? "beginbanner" : ""}`}>
       <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
         <img src="smartgym-icon-192.png" alt="" width="44" height="44" style={{ borderRadius: 12, flex: "none" }} onError={(e) => { e.target.style.display = "none"; }} />
         <div style={{ flex: 1 }}>
-          <b>Zet de SmartGym op je beginscherm</b>
+          <b>Zet de DKN-app op je beginscherm</b>
           <div className="klein">Dan open je hem net als een gewone app.</div>
         </div>
         {compact && sluit && <button className="link" aria-label="Sluiten" onClick={sluit} style={{ fontSize: 20, color: "var(--grijs)" }}>×</button>}
@@ -1434,7 +1491,7 @@ function Vandaag({ sessie, zetPatient, uitloggen }) {
   if (!session.length) return (
     <div className="kaart fade">
       <h2 style={{ color: "var(--tekst)", fontSize: 22 }}>Training {p.session} van {totaal(p)}</h2>
-      <p className="notitie">Voor deze training staan nog geen toestellen in je schema. Vraag je fysiotherapeut om je schema aan te vullen.</p>
+      <p className="notitie">{p.intake && schemaLeeg(p) ? "Je fysiotherapeut zet je schema klaar voor je eerste training. Daarna zie je hier je oefeningen." : "Voor deze training staan nog geen toestellen in je schema. Vraag je fysiotherapeut om je schema aan te vullen."}</p>
     </div>
   );
 
@@ -1799,7 +1856,7 @@ function TestBalken({ p }) {
       </div>
       {rijen.map(([k, l]) => (
         <div key={k} style={{ marginBottom: 10 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 15 }}><span>{l}</span><b>{th.map((t) => getal(t.tests[k]) ?? "–").join(" → ")} kg</b></div>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 15 }}><span>{l}</span><b>{th.map((t) => (getal(t.tests[k]) != null ? nl(getal(t.tests[k])) : "–")).join(" → ")} kg</b></div>
           {th.map((t, i) => (
             <div key={i} style={{ height: 8, borderRadius: 99, background: "var(--spoor)", marginTop: 3 }}>
               <div style={{ height: "100%", borderRadius: 99, width: `${((getal(t.tests[k]) || 0) / max) * 100}%`, background: i === th.length - 1 ? "var(--grad)" : "var(--staaf-oud)" }} />
@@ -1808,6 +1865,42 @@ function TestBalken({ p }) {
         </div>
       ))}
     </div>
+  );
+}
+
+/* Toestellen die bij de test bewust zijn overgeslagen, met reden */
+function NietGetest({ p }) {
+  const l = Object.entries(p.nietGetest || {});
+  if (!l.length) return null;
+  return (
+    <div style={{ marginTop: 14 }}>
+      <b style={{ fontWeight: 600, fontSize: 14.5 }}>Niet getest</b>
+      {l.map(([k, r]) => <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 14, padding: "4px 0", borderTop: "1px solid var(--rand)" }}><span>{k === "ft" ? "Functional trainer" : testLabel(k)}</span><span className="klein" style={{ textAlign: "right" }}>{r}</span></div>)}
+    </div>
+  );
+}
+/* Uitkomst van de intake: trainingsrondes en startgewichten */
+function IntakeOverzicht({ p }) {
+  const ik = p.intake; if (!ik || !(ik.rondes || []).length) return null;
+  const lijst = intakeLijst(p);
+  const fbT = { licht: "te licht", goed: "goed", zwaar: "te zwaar" };
+  return (
+    <section className="kaart">
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "baseline" }}>
+        <h2 style={{ margin: 0 }}>Intake</h2>
+        <span className="klein">{datumNL(ik.datum)}{ik.door ? ` · ${ik.door}` : ""} · {ik.rondes.length} {ik.rondes.length === 1 ? "ronde" : "rondes"} · {ik.status === "klaar" ? (ik.abonnement ? "wil een abonnement" : "(nog) geen abonnement") : "nog niet afgerond"}</span>
+      </div>
+      {ik.opmerking && <p className="klein" style={{ margin: "6px 0 0" }}>{ik.opmerking}</p>}
+      <div style={{ overflowX: "auto", marginTop: 10 }}>
+        <table className="t"><thead><tr><th>Toestel</th>{ik.rondes.map((_, i) => <th key={i}>Ronde {i + 1}</th>)}<th>Startgewicht</th></tr></thead>
+          <tbody>{lijst.map((b) => { const sr = (p.startRef || {})[b.k]; return (
+            <tr key={b.k}><td><b style={{ fontWeight: 600 }}>{b.naam}</b></td>
+              {ik.rondes.map((r, i) => <td key={i} style={{ fontSize: 13.5 }}>{r.kg[b.k] != null ? <>{nl(r.kg[b.k])} kg{r.aangepast && r.aangepast[b.k] ? "*" : ""}<br /><span className="klein">{fbT[r.fb[b.k]] || "–"}</span></> : "–"}</td>)}
+              <td><b>{sr ? `${nl(round25(sr * b.pc))} kg` : "–"}</b></td></tr>); })}
+          </tbody></table>
+      </div>
+      <p className="klein" style={{ marginBottom: 0 }}>* = gewicht aangepast tijdens de ronde. Het startgewicht wordt gebruikt in week 1 van het schema; daarna gaat de gewone opbouw verder.</p>
+    </section>
   );
 }
 
@@ -1956,6 +2049,7 @@ function Uitleg() {
 
 /* ============================ FYSIO ============================ */
 function FysioApp() {
+  useEffect(() => { document.title = "SmartGym · Fysio · Fyzio Totaal"; }, []);
   useEffect(() => { zetThema(false); }, []);
   const [user, setUser] = useState(undefined);
   const [moetWachtwoord, setMoetWachtwoord] = useState(!DEMO && !!AUTH_TYPE);
@@ -2144,7 +2238,7 @@ function Dashboard({ user, uit, startSel, naarTest }) {
   return (
     <>
       <Kop titel="SmartGym · Fysio-dashboard" sub={<span className="pil">🔒 Alleen voor intern gebruik</span>}
-        rechts={<><button className="kopknop" onClick={naarTest}>Test invoeren</button><a className="kopknop" href="#" style={{ textDecoration: "none" }} onClick={(e) => { if (!DEMO) { e.preventDefault(); window.open(location.pathname, "_blank"); } }}>Patiëntweergave</a><button className="kopknop" onClick={uit}>Uitloggen</button></>} />
+        rechts={<><button className="kopknop" onClick={naarTest}>Intake en test</button><a className="kopknop" href="#" style={{ textDecoration: "none" }} onClick={(e) => { if (!DEMO) { e.preventDefault(); window.open(location.pathname, "_blank"); } }}>Patiëntweergave</a><button className="kopknop" onClick={uit}>Uitloggen</button></>} />
       <main className="inhoud wrap fade">
         {DEMO && <div className="melding let">Demomodus: alle gegevens staan alleen in deze browser. Vul de Supabase-gegevens in bovenin het bestand om echt te gaan werken.</div>}
         {fout && <div className="melding fout">{fout}</div>}
@@ -2195,6 +2289,7 @@ function Dashboard({ user, uit, startSel, naarTest }) {
                         <td className="c-status">
                           {al ? <><span className="tag" style={{ background: "var(--rood-l)", color: "var(--rood)" }}>{al} {al === 1 ? "melding" : "meldingen"}</span><div className="klein laatste-melding">{laatsteMelding(p).text}</div></>
                             : p.phaseDone ? <span className="tag" style={{ background: "var(--oranje-l)", color: "var(--oranje)" }}>Hertest nodig</span>
+                            : schemaLeeg(p) && p.intake ? <span className="tag">{p.intake.status === "klaar" ? "Schema instellen" : "Intake bezig"}</span>
                             : <span className="klein">Op schema</span>}
                         </td>
                       </tr>);
@@ -2213,7 +2308,8 @@ function Dashboard({ user, uit, startSel, naarTest }) {
 /* Drie meetwaarden per toestel uit de DKN-test; het gemiddelde is de testwaarde.
    Per toestel kun je "links en rechts apart" aanvinken; de functional trainer kan meerdere oefeningen hebben. */
 const lsi = (L, R) => (L && R ? Math.round((Math.min(L, R) / Math.max(L, R)) * 100) : null);
-const BEEN = ["legpress", "legext", "legcurl", "squat", "abd", "add"];
+const BEEN = ["legpress", "legext", "legcurl", "squat"];
+const EENZIJDIG = [...BEEN, "lat", "pecfly", "pecdec"]; // alleen deze toestellen kunnen 1 been / 1 arm
 function MetingRij({ k, label, ruw, zet }) {
   const rij = ruw[k] || [];
   const gem = gemiddelde(rij);
@@ -2227,7 +2323,7 @@ function MetingRij({ k, label, ruw, zet }) {
     </div>
   );
 }
-function TestMetingen({ ruw, setRuw }) {
+function TestMetingen({ ruw, setRuw, niet = {}, setNiet }) {
   const [een, setEen] = useState(() => Object.fromEntries(Object.keys(ruw).filter((k) => /:[LR]$/.test(k)).map((k) => [k.replace(/:[LR]$/, ""), true])));
   const [ftNamen, setFtNamen] = useState(() => ftTestNamen(ruw));
   const [nieuwFt, setNieuwFt] = useState("");
@@ -2237,16 +2333,44 @@ function TestMetingen({ ruw, setRuw }) {
     if (een[k]) { delete r[k + ":L"]; delete r[k + ":R"]; } else { delete r[k]; }
     setRuw(r); setEen({ ...een, [k]: !een[k] });
   };
+  // toestel niet testen: waarden weg, reden kiezen (zichtbaar in het patiëntoverzicht)
+  const wisselNiet = (k) => {
+    if (!setNiet) return;
+    const n = { ...niet };
+    if (n[k] != null) delete n[k];
+    else {
+      n[k] = "";
+      const r = { ...ruw }; Object.keys(r).forEach((x) => { if (x === k || x === k + ":L" || x === k + ":R" || (k === "ft" && x.startsWith("ft:"))) delete r[x]; }); setRuw(r);
+    }
+    setNiet(n);
+  };
+  const nietBlok = (k) => {
+    const v = niet[k] || ""; const [reden, ...rest] = v.split(": "); const keuze = NIET_REDENEN.includes(reden) ? reden : v ? "Anders" : "";
+    const toel = NIET_REDENEN.includes(reden) ? rest.join(": ") : v;
+    const zet = (r, t) => setNiet({ ...niet, [k]: r ? (t ? `${r}: ${t}` : r) : t });
+    return (
+      <div className="niet-getest">
+        <select value={keuze} onChange={(e) => zet(e.target.value, toel)} aria-label="Reden niet getest">
+          <option value="">Reden kiezen…</option>{NIET_REDENEN.map((r) => <option key={r}>{r}</option>)}
+        </select>
+        <input value={toel} onChange={(e) => zet(keuze, e.target.value)} placeholder="Toelichting (optioneel), bv. pijn linker knie" />
+      </div>
+    );
+  };
+  const getestVink = (k) => setNiet && <label className="meting-een"><input type="checkbox" checked={niet[k] == null} onChange={() => wisselNiet(k)} />Getest</label>;
   const blok = (k, naam, extra) => {
     const L = gemiddelde(ruw[k + ":L"]), R = gemiddelde(ruw[k + ":R"]);
+    const kanEen = EENZIJDIG.includes(k) || een[k]; // oude eenzijdige metingen blijven zichtbaar
+    const isNiet = niet[k] != null;
     return (
-      <div key={k} className="meting-blok">
+      <div key={k} className={`meting-blok ${isNiet ? "niet" : ""}`}>
         <div className="meting-blokkop">
           <b>{naam}</b>
-          <label className="meting-een"><input type="checkbox" checked={!!een[k]} onChange={() => wisselEen(k)} />{BEEN.includes(k) ? "1-benig (links en rechts)" : "Links en rechts apart"}</label>
+          {!k.startsWith("ft:") && getestVink(k)}
+          {kanEen && !isNiet && <label className="meting-een"><input type="checkbox" checked={!!een[k]} onChange={() => wisselEen(k)} />{BEEN.includes(k) ? "1-benig (links en rechts)" : "1 arm (links en rechts)"}</label>}
           {extra}
         </div>
-        {een[k] ? (<>
+        {isNiet ? nietBlok(k) : een[k] ? (<>
           <MetingRij k={k + ":L"} label="Links" ruw={ruw} zet={zet} />
           <MetingRij k={k + ":R"} label="Rechts" ruw={ruw} zet={zet} />
           {lsi(L, R) != null && <div className="klein meting-lsi">Verschil links-rechts: {100 - lsi(L, R)}% (zwakste kant is {lsi(L, R)}% van de sterkste)</div>}
@@ -2261,13 +2385,14 @@ function TestMetingen({ ruw, setRuw }) {
       <div className="meting-kop"><span></span><span>Meting 1</span><span>Meting 2</span><span>Meting 3</span><span>Gemiddelde</span></div>
       {TESTS.filter(([k]) => k !== "ft").map(([k, l]) => blok(k, l))}
       <div className="meting-blok">
-        <div className="meting-blokkop"><b>Functional trainer</b><span className="klein">Voeg per geteste oefening een regel toe.</span></div>
+        <div className="meting-blokkop"><b>Functional trainer</b>{getestVink("ft")}{niet.ft == null && <span className="klein">Voeg per geteste oefening een regel toe.</span>}</div>
+        {niet.ft != null ? nietBlok("ft") : <>
         {ftNamen.map((n) => blok("ft:" + n, n, <button className="link" style={{ fontSize: 13, color: "var(--rood)" }} onClick={() => verwijderFt(n)}>verwijderen</button>))}
         <div className="ft-toevoegen">
           <input list="ft-test-suggesties" value={nieuwFt} onChange={(e) => setNieuwFt(e.target.value)} onKeyDown={(e) => e.key === "Enter" && voegFtToe()} placeholder="Oefening, bv. Chest press" />
           <datalist id="ft-test-suggesties">{FT_SUGGESTIES.map((x) => <option key={x} value={x} />)}</datalist>
           <button className="knop2 sm" onClick={voegFtToe} disabled={!nieuwFt.trim()}>+ Oefening toevoegen</button>
-        </div>
+        </div></>}
       </div>
     </div>
   );
@@ -2277,76 +2402,263 @@ const ruwSchoon = (ruw) => Object.fromEntries(Object.entries(ruw).map(([k, v]) =
 
 /* ---------- Apart beginscherm voor de test (ook voor testers die niet de behandelaar zijn) ---------- */
 function TestInvoer({ user, klaar, naarPortaal, uit }) {
+  const [stap, setStap] = useState(1);
   const [lijst, setLijst] = useState(null);
   const [medewerkers, setMedewerkers] = useState([]);
   const [patnr, setPatnr] = useState("");
   const [naam, setNaam] = useState("");
   const [beh, setBeh] = useState("");
+  const [fase, setFase] = useState("");
   const [ruw, setRuw] = useState({});
+  const [niet, setNiet] = useState({});
+  const [pat, setPat] = useState(null); // opgeslagen patiënt (na de test)
+  const [pin, setPin] = useState(null);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState("");
   useEffect(() => { store.lijst().then(setLijst).catch(() => setFout("Laden mislukt. Controleer de verbinding.")); store.medewerkers().then(setMedewerkers); }, []);
   const gevonden = lijst && patnr.trim() ? lijst.find((p) => String(p.patnr || "") === patnr.trim()) : null;
+  const gekozenFase = fase || (gevonden ? gevonden.phase : "Basis");
   const tests = testsUitRuw(ruw);
   const aantal = new Set(Object.keys(tests).map((k) => k.replace(/:[LR]$/, ""))).size;
-  const kan = patnr.trim() && (gevonden || naam.trim()) && aantal > 0 && !bezig;
-  const opslaan = async () => {
+  const zonderReden = Object.entries(niet).filter(([, v]) => !String(v).trim()).length;
+  const opties = [...medewerkers]; if (!opties.some((m) => m.email.toLowerCase() === user.email.toLowerCase())) opties.unshift(alsBehandelaar(user));
+  opties.sort((a, b) => (a.naam || a.email).localeCompare(b.naam || b.email));
+  const kanStap1 = patnr.trim() && (gevonden || naam.trim());
+  const STAPPEN = gevonden && !pat ? ["Patiënt", "Testen"] : ["Patiënt", "Testen", "Trainingsronde", "Afronden"];
+
+  const opslaanTest = async () => {
     setBezig(true); setFout("");
     const nu = new Date().toISOString();
     const schoon = ruwSchoon(ruw);
     const door = alsBehandelaar(user).naam;
+    const nietSchoon = Object.fromEntries(Object.entries(niet).map(([k, v]) => [k, String(v).trim() || "Geen reden opgegeven"]));
     try {
       if (gevonden) {
         const nieuweTests = voegTestsSamen(gevonden.tests, tests);
-        const np = { ...gevonden, tests: nieuweTests, testRuw: voegTestsSamen(gevonden.testRuw, schoon), refOverride: {},
-          testHistory: [...(gevonden.testHistory || []), { label: `Test ${datumNL(nu)}`, date: nu, tests: { ...nieuweTests }, ruw: schoon, door }] };
+        const anders = gekozenFase !== gevonden.phase;
+        const basis = new Set(Object.keys(tests).map((k) => k.replace(/:[LR]$/, "")));
+        const ng = { ...(gevonden.nietGetest || {}) }; basis.forEach((k) => delete ng[k]); if (basis.size && [...basis].some((k) => k.startsWith("ft:"))) delete ng.ft;
+        const sr = { ...(gevonden.startRef || {}) }; basis.forEach((k) => delete sr[k]);
+        const np = { ...gevonden, tests: nieuweTests, testRuw: voegTestsSamen(gevonden.testRuw, schoon), refOverride: {}, startRef: sr, nietGetest: { ...ng, ...nietSchoon },
+          ...(anders ? { phase: gekozenFase, session: 1, phaseDone: false, corrections: {} } : {}),
+          testHistory: [...(gevonden.testHistory || []), { label: anders ? `Start ${gekozenFase}` : `Test ${datumNL(nu)}`, date: nu, tests: { ...nieuweTests }, ruw: schoon, door }] };
         await store.bewaar(np); klaar(gevonden.id);
       } else {
-        const pin = maakPin();
+        const nieuwePin = maakPin();
         const b = opties.find((m) => m.email === beh);
         const p = { eigenaar: b ? { id: b.id || null, email: b.email.toLowerCase(), naam: b.naam || naamUitEmail(b.email) } : null,
-          code: maakCode((lijst || []).map((x) => x.code)), patnr: patnr.trim(), name: naam.trim(), phase: "Basis", session: 1, phaseDone: false, lastTraining: null,
-          tests, testRuw: schoon, freq: STD_FREQ, weken: STD_WEKEN, trainingen: resize([], STD_FREQ),
-          testHistory: [{ label: "Start Basis", date: nu, tests: { ...tests }, ruw: schoon, door }], corrections: {}, refOverride: {}, ftEigen: {}, history: [], alerts: [] };
+          code: maakCode((lijst || []).map((x) => x.code)), patnr: patnr.trim(), name: naam.trim(), phase: gekozenFase, session: 1, phaseDone: false, lastTraining: null,
+          tests, testRuw: schoon, nietGetest: nietSchoon, freq: STD_FREQ, weken: STD_WEKEN, trainingen: resize([], STD_FREQ),
+          intake: { datum: nu, door, status: "bezig", rondes: [] }, startRef: {},
+          testHistory: [{ label: `Start ${gekozenFase}`, date: nu, tests: { ...tests }, ruw: schoon, door }], corrections: {}, refOverride: {}, ftEigen: {}, history: [], alerts: [] };
         if (DEMO) p.id = nieuwId();
-        try { sessionStorage.setItem("ftsg_laatste_pin", JSON.stringify({ code: p.code, pin })); } catch {}
-        const r = await store.bewaar(p); await store.zetPin(r, pin); klaar(r.id);
+        try { sessionStorage.setItem("ftsg_laatste_pin", JSON.stringify({ code: p.code, pin: nieuwePin })); } catch {}
+        const r = await store.bewaar(p); await store.zetPin(r, nieuwePin);
+        setPat({ ...p, ...r, id: r.id || p.id }); setPin(nieuwePin); setStap(3); window.scrollTo(0, 0);
       }
     } catch (e) { setFout("Opslaan mislukt: " + (e.message || e)); }
     setBezig(false);
   };
-  const opties = [...medewerkers]; if (!opties.some((m) => m.email.toLowerCase() === user.email.toLowerCase())) opties.unshift(alsBehandelaar(user));
-  opties.sort((a, b) => (a.naam || a.email).localeCompare(b.naam || b.email));
+  const bewaarPat = async (np) => { setPat(np); try { await store.bewaar(np); } catch (e) { setFout("Opslaan mislukt: " + (e.message || e)); } };
+
   return (
     <>
-      <Kop titel="SmartGym · Test invoeren" sub={<span className="pil">🔒 Alleen voor intern gebruik</span>}
+      <Kop titel="SmartGym · Intake en test" sub={<span className="pil">🔒 Alleen voor intern gebruik</span>}
         rechts={<><button className="kopknop" onClick={naarPortaal}>Naar trainingsportaal</button><button className="kopknop" onClick={uit}>Uitloggen</button></>} />
       <main className="inhoud wrap fade" style={{ maxWidth: 860 }}>
+        <ol className="stappenbalk" aria-label="Stappen">
+          {STAPPEN.map((n, i) => <li key={n} className={stap === i + 1 ? "nu" : stap > i + 1 ? "klaar" : ""}><span>{stap > i + 1 ? "✓" : i + 1}</span>{n}</li>)}
+        </ol>
         {fout && <div className="melding fout">{fout}</div>}
-        <section className="kaart">
-          <h2>1. Patiënt</h2>
-          <div className="rij">
-            <label className="veld">Patiëntnummer<input value={patnr} inputMode="numeric" autoComplete="off" autoFocus onChange={(e) => setPatnr(e.target.value)} /></label>
-            {!gevonden && patnr.trim() && <label className="veld">Voornaam<input value={naam} autoComplete="off" onChange={(e) => setNaam(e.target.value)} /></label>}
-            {!gevonden && patnr.trim() && (
-              <label className="veld">Behandelaar<select value={beh} onChange={(e) => setBeh(e.target.value)}>
-                <option value="">Weet ik niet / later</option>
-                {opties.map((m) => <option key={m.email} value={m.email}>{m.email.toLowerCase() === user.email.toLowerCase() ? `${m.naam || naamUitEmail(m.email)} (ik)` : m.naam || naamUitEmail(m.email)}</option>)}
-              </select></label>
-            )}
+
+        {stap === 1 && (
+          <section className="kaart">
+            <h2>1. Patiënt</h2>
+            <div className="rij">
+              <label className="veld">Patiëntnummer<input value={patnr} inputMode="numeric" autoComplete="off" autoFocus onChange={(e) => setPatnr(e.target.value)} /></label>
+              {!gevonden && patnr.trim() && <label className="veld">Voornaam<input value={naam} autoComplete="off" onChange={(e) => setNaam(e.target.value)} /></label>}
+              {!gevonden && patnr.trim() && (
+                <label className="veld">Behandelaar<select value={beh} onChange={(e) => setBeh(e.target.value)}>
+                  <option value="">Weet ik niet / later</option>
+                  {opties.map((m) => <option key={m.email} value={m.email}>{m.email.toLowerCase() === user.email.toLowerCase() ? `${m.naam || naamUitEmail(m.email)} (ik)` : m.naam || naamUitEmail(m.email)}</option>)}
+                </select></label>
+              )}
+              {patnr.trim() && <label className="veld">Fase<select value={gekozenFase} onChange={(e) => setFase(e.target.value)}>{PHASES.map((f) => <option key={f}>{f}</option>)}</select></label>}
+            </div>
+            {gevonden && <div className="melding" style={{ margin: "12px 0 0" }}>Bestaande patiënt: <b>{gevonden.name}</b> · nu in fase {gevonden.phase}{gevonden.eigenaar ? ` · behandelaar ${gevonden.eigenaar.naam}` : ""}. De nieuwe meetwaarden vervangen de oude voor de toestellen die je nu invult.</div>}
+            {gevonden && gekozenFase !== gevonden.phase && <p className="klein" style={{ margin: "8px 0 0", color: "var(--oranje)" }}>Fase gaat van {gevonden.phase} naar {gekozenFase}. Het schema begint dan opnieuw bij training 1.</p>}
+            {!gevonden && patnr.trim() && <p className="klein" style={{ margin: "10px 0 0" }}>Nieuwe patiënt. De fase bepaalt het voorstel voor de trainingsgewichten.</p>}
+            <button className="knop vol" style={{ marginTop: 16 }} disabled={!kanStap1} onClick={() => { setStap(2); window.scrollTo(0, 0); }}>Volgende: testen</button>
+          </section>
+        )}
+
+        {stap === 2 && (<>
+          <section className="kaart">
+            <h2>2. Testen</h2>
+            <p className="klein" style={{ marginTop: 0 }}>Vul per toestel de drie meetwaarden van de DKN-test in; de app rekent het gemiddelde uit. Test je een toestel niet, vink dan <b>Getest</b> uit en kies een reden. Die reden zie je terug in het patiëntoverzicht.</p>
+            <TestMetingen ruw={ruw} setRuw={setRuw} niet={niet} setNiet={setNiet} />
+          </section>
+          {zonderReden > 0 && <p className="klein" style={{ color: "var(--oranje)" }}>Bij {zonderReden} niet-geteste {zonderReden === 1 ? "toestel" : "toestellen"} staat nog geen reden.</p>}
+          <div className="knoprij">
+            <button className="knop2" onClick={() => setStap(1)}>← Terug</button>
+            <button className="knop" style={{ flex: 1 }} disabled={!aantal || bezig} onClick={opslaanTest}>
+              {bezig ? "Bezig met opslaan…" : gevonden ? `Opslaan (${aantal} ${aantal === 1 ? "toestel" : "toestellen"}) en naar het trainingsportaal` : `Opslaan en naar trainingsronde 1 (${aantal} ${aantal === 1 ? "toestel" : "toestellen"})`}
+            </button>
           </div>
-          {gevonden && <div className="melding" style={{ margin: "12px 0 0" }}>Bestaande patiënt: <b>{gevonden.name}</b> · fase {gevonden.phase}{gevonden.eigenaar ? ` · behandelaar ${gevonden.eigenaar.naam}` : ""}. De nieuwe meetwaarden vervangen de oude voor de toestellen die je nu invult.</div>}
-          {!gevonden && patnr.trim() && <p className="klein" style={{ margin: "10px 0 0" }}>Nieuwe patiënt. De behandelaar zet daarna fase, frequentie en toestellen klaar.</p>}
-        </section>
-        <section className="kaart">
-          <h2>2. Meetwaarden</h2>
-          <p className="klein" style={{ marginTop: 0 }}>Vul per getest toestel de drie meetwaarden van de DKN-test in. De app rekent het gemiddelde uit en gebruikt dat voor het trainingsgewicht. Toestellen die niet getest zijn, laat je leeg.</p>
-          <TestMetingen ruw={ruw} setRuw={setRuw} />
-        </section>
-        <button className="knop vol" disabled={!kan} onClick={opslaan}>{bezig ? "Bezig met opslaan…" : `Opslaan (${aantal} ${aantal === 1 ? "toestel" : "toestellen"}) en naar het trainingsportaal`}</button>
+        </>)}
+
+        {stap === 3 && pat && <IntakeRondes p={pat} bewaar={bewaarPat} verder={() => { setStap(4); window.scrollTo(0, 0); }} />}
+        {stap === 4 && pat && <IntakeAfronden p={pat} pin={pin} bewaar={bewaarPat} klaar={() => klaar(pat.id)} />}
       </main>
       <Voet />
     </>
+  );
+}
+
+/* Stap 3: trainingsronde(s) tijdens de intake */
+function IntakeRondes({ p, bewaar, verder }) {
+  const basis = useMemo(() => intakeLijst(p), [p.id]);
+  const rondes = (p.intake && p.intake.rondes) || [];
+  // voorstel voor de nieuwe ronde: vorige ronde (gebruikt gewicht, bijgesteld op gevoel) of de test
+  const voorstelVoor = (k, eerder) => { const v = eerder.at(-1); const x = v && v.kg[k] != null ? v : null; const b = basis.find((y) => y.k === k); return x ? naGevoel(x.kg[k], x.fb[k]) : b.voorstel; };
+  const [nr, setNr] = useState(rondes.length + 1);
+  const [kgs, setKgs] = useState(() => Object.fromEntries(basis.map((b) => [b.k, voorstelVoor(b.k, rondes)])));
+  const [fb, setFb] = useState({});
+  const [concept, setConcept] = useState({});
+  const voorstel = useMemo(() => Object.fromEntries(basis.map((b) => [b.k, voorstelVoor(b.k, rondes.slice(0, nr - 1))])), [nr, rondes.length]);
+  const klaarAantal = basis.filter((b) => fb[b.k]).length;
+  const rondeOpslaan = async (nogEen) => {
+    const ronde = { kg: { ...kgs }, fb: { ...fb }, aangepast: Object.fromEntries(basis.map((b) => [b.k, kgs[b.k] !== voorstel[b.k]])) };
+    const alle = [...rondes.slice(0, nr - 1), ronde];
+    // startgewicht = gebruikt gewicht van de laatste ronde, bijgesteld op gevoel
+    const startRef = { ...(p.startRef || {}) };
+    basis.forEach((b) => { if (ronde.kg[b.k] > 0) startRef[b.k] = naGevoel(ronde.kg[b.k], ronde.fb[b.k]) / b.pc; });
+    await bewaar({ ...p, startRef, intake: { ...(p.intake || {}), rondes: alle } });
+    if (nogEen) { const nieuw = Object.fromEntries(basis.map((b) => [b.k, naGevoel(ronde.kg[b.k], ronde.fb[b.k])])); setKgs(nieuw); setFb({}); setNr(nr + 1); window.scrollTo(0, 0); }
+    else verder();
+  };
+  if (!basis.length) return (
+    <section className="kaart"><h2>3. Trainingsronde</h2><p>Er zijn geen geteste toestellen, dus er is geen voorstel voor een trainingsronde.</p><button className="knop" onClick={verder}>Door naar afronden</button></section>
+  );
+  return (
+    <section className="kaart fade">
+      <h2>3. Trainingsronde {nr}</h2>
+      <p className="klein" style={{ marginTop: 0 }}>Per toestel 1 set van 10 herhalingen op het voorgestelde gewicht (fase {p.phase}). Heb je het gewicht aangepast? Vul in wat de patiënt gebruikt heeft. Geef daarna aan hoe het voelde.</p>
+      <div className="ronde-lijst">
+        {basis.map((b) => {
+          const v = kgs[b.k], start = v > 0 ? naGevoel(v, fb[b.k]) : null, aangepast = v !== voorstel[b.k];
+          return (
+            <div key={b.k} className={`ronde-rij ${fb[b.k] ? "klaar" : ""}`}>
+              <div className="ronde-naam"><b>{b.naam}</b>{b.perKant && <span className="klein"> · per kant</span>}<div className="klein">voorstel {nl(voorstel[b.k])} kg</div></div>
+              <label className="ronde-kg"><span className="klein">Gebruikt</span>
+                <input type="text" inputMode="decimal" aria-label={`Gebruikt gewicht ${b.naam}`} value={concept[b.k] ?? nl(v)} onChange={(e) => setConcept({ ...concept, [b.k]: e.target.value })}
+                  onBlur={() => { const c = concept[b.k]; if (c == null) return; const n = Number(String(c).replace(",", ".")); setConcept((x) => { const y = { ...x }; delete y[b.k]; return y; }); if (n > 0) setKgs({ ...kgs, [b.k]: Math.round(n * 2) / 2 }); }}
+                  onKeyDown={(e) => e.key === "Enter" && e.target.blur()} />
+                {aangepast && <span className="tag" style={{ marginTop: 4 }}>aangepast</span>}
+              </label>
+              <div className="fb ronde-fb">{[["licht", "Te licht"], ["goed", "Goed"], ["zwaar", "Te zwaar"]].map(([x, l]) => <button key={x} className={`${x} ${fb[b.k] === x ? "aan" : ""}`} onClick={() => setFb({ ...fb, [b.k]: fb[b.k] === x ? undefined : x })}>{l}</button>)}</div>
+              <div className="ronde-start klein">{fb[b.k] && start ? <>Startgewicht: <b>{nl(start)} kg</b>{fb[b.k] !== "goed" && <> ({fb[b.k] === "licht" ? "+" : "−"}10%)</>}</> : ""}</div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="vraagblok">
+        <b>Nog een trainingsronde?</b>
+        <p className="klein" style={{ margin: "4px 0 12px" }}>{klaarAantal < basis.length ? `Nog ${basis.length - klaarAantal} ${basis.length - klaarAantal === 1 ? "toestel" : "toestellen"} zonder gevoel. ` : ""}Een volgende ronde start op het startgewicht hierboven. Bij voorkeur 2 tot 3 rondes, minimaal 1.</p>
+        <div className="knoprij">
+          <button className="knop" onClick={() => rondeOpslaan(true)}>Ja, ronde {nr + 1} doen</button>
+          <button className="knop2" onClick={() => rondeOpslaan(false)}>Nee, door naar afronden</button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* Stap 4: afronden (abonnement, Virtuagym, Ellen, inlogkaartje) */
+function IntakeAfronden({ p, pin, bewaar, klaar }) {
+  const [abo, setAbo] = useState(null);
+  const [vg, setVg] = useState(false);
+  const [mail, setMail] = useState("");
+  const [ellenGemaild, setEllenGemaild] = useState(false);
+  const [kaartje, setKaartje] = useState(false);
+  const [opm, setOpm] = useState("");
+  const [bezig, setBezig] = useState(false);
+  const rondes = (p.intake && p.intake.rondes) || [];
+  const appUrl = location.origin + location.pathname;
+  const gmail = (to, su, body) => window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(su)}&body=${encodeURIComponent(body)}`, "_blank");
+  const mailEllen = () => {
+    gmail(CONFIG.ELLEN_MAIL || "", `DKN-abonnement: ${p.name} (patiëntnr. ${p.patnr})`, `Hoi Ellen,
+
+${p.name} (patiëntnummer ${p.patnr}) heeft vandaag de DKN-intake gedaan en wil een DKN-abonnement.
+Wil je het Virtuagym-account regelen?
+${mail.includes("@") ? `\nE-mailadres: ${mail.trim()}\n` : ""}
+Groet,
+`);
+    setEllenGemaild(true);
+  };
+  const mailKaartje = () => {
+    gmail(mail.trim(), "Je inloggegevens voor de DKN-app van Fyzio Totaal", `Hoi ${voornaam(p.name)},
+
+Hierbij je inloggegevens voor de DKN-app van Fyzio Totaal. In de app zie je welke oefeningen je bij elke training doet en hoe je vooruitgaat.
+
+Ga naar: ${appUrl}
+Jouw code: ${p.code}
+Jouw pincode: ${pin}
+
+Tip: zet de app op het beginscherm van je telefoon, dan open je hem net als een gewone app. Open de link en tik op de knop 'Zet op mijn beginscherm'.
+Vink bij het inloggen 'Ingelogd blijven op mijn eigen telefoon' aan, dan hoef je je code maar één keer in te voeren.
+
+Je fysiotherapeut zet je schema klaar voor je eerste training.
+
+Sportieve groet,
+Fyzio Totaal`);
+    setKaartje(true);
+  };
+  const print = () => {
+    const w = window.open("", "_blank", "width=420,height=320"); if (!w) return;
+    w.document.write(`<html><head><title>DKN-app kaartje</title><style>body{font-family:Poppins,Arial,sans-serif;padding:20px}.k{border:2px solid #82176D;border-radius:14px;padding:18px;width:320px}h1{color:#82176D;font-size:18px;margin:0 0 8px}b{font-size:22px;letter-spacing:3px}</style></head><body><div class="k"><h1>Fyzio Totaal · DKN-app</h1><p>Hoi ${voornaam(p.name)}, hiermee log je in:</p><p>Code: <b>${p.code}</b></p><p>Pincode: <b>${pin}</b></p><p style="font-size:12px">${appUrl}</p></div><script>print()<\/script></body></html>`);
+    setKaartje(true);
+  };
+  const afronden = async () => {
+    if (abo && (!vg || !ellenGemaild || !kaartje) && !confirm("Nog niet alles is afgevinkt. Toch afronden?")) return;
+    setBezig(true);
+    const nu = new Date().toISOString();
+    const tekst = abo
+      ? `Intake afgerond: ${p.name} wil een DKN-abonnement. Zet het schema klaar (aantal weken, keren per week, toestellen). De startgewichten uit de trainingsronde staan klaar.`
+      : `Intake afgerond: ${p.name} wil (nog) geen DKN-abonnement.${opm.trim() ? ` ${opm.trim()}` : ""}`;
+    await bewaar({ ...p, intake: { ...(p.intake || {}), status: "klaar", afgerond: nu, abonnement: !!abo, opmerking: opm.trim() },
+      alerts: [{ id: nieuwId(), date: nu, text: tekst, type: "intake" }, ...(p.alerts || [])] });
+    klaar();
+  };
+  return (
+    <section className="kaart fade">
+      <h2>4. Afronden</h2>
+      <p className="klein" style={{ marginTop: 0 }}>{rondes.length} {rondes.length === 1 ? "trainingsronde" : "trainingsrondes"} gedaan. De startgewichten zijn opgeslagen; de behandelaar zet straks het schema klaar.</p>
+      <b style={{ display: "block", marginBottom: 8 }}>Wil de patiënt een DKN-abonnement?</b>
+      <div className="knoprij" style={{ marginBottom: 14 }}>
+        <button className={abo === true ? "knop" : "knop2"} onClick={() => setAbo(true)}>Ja</button>
+        <button className={abo === false ? "knop" : "knop2"} onClick={() => setAbo(false)}>Nee / weet nog niet</button>
+      </div>
+      {abo === true && (
+        <div className="checklijst">
+          <label className="checkpunt"><input type="checkbox" checked={vg} onChange={(e) => setVg(e.target.checked)} /><span><b>Virtuagym-app uitgelegd</b><br /><span className="klein">Laat zien hoe de patiënt via Virtuagym een DKN-training inplant en de koppeling naar de DKN-app gebruikt.</span></span></label>
+          <label className="veld" style={{ margin: "4px 0 12px" }}>E-mailadres van de patiënt<input type="email" value={mail} onChange={(e) => setMail(e.target.value)} placeholder="naam@voorbeeld.nl" autoComplete="off" /></label>
+          <div className="checkpunt">
+            <input type="checkbox" checked={ellenGemaild} onChange={(e) => setEllenGemaild(e.target.checked)} aria-label="Ellen op de hoogte" />
+            <span><b>Ellen laten weten</b> dat de patiënt een abonnement wil, zodat zij het Virtuagym-account regelt.<br />
+              <button className="knop sm" style={{ marginTop: 8 }} onClick={mailEllen}>Mail aan Ellen openen</button>{!CONFIG.ELLEN_MAIL && <span className="klein"> (vul zelf het adres van Ellen in)</span>}</span>
+          </div>
+          <div className="checkpunt">
+            <input type="checkbox" checked={kaartje} onChange={(e) => setKaartje(e.target.checked)} aria-label="Inlogkaartje verstuurd" />
+            <span><b>Inlogkaartje DKN-app</b> versturen (code {p.code}, pincode {pin || "zie trainingsportaal"}).<br />
+              <span className="knoprij" style={{ marginTop: 8 }}><button className="knop sm" disabled={!mail.includes("@") || !pin} onClick={mailKaartje}>Mail naar patiënt</button><button className="knop2 sm" disabled={!pin} onClick={print}>Geen e-mail: kaartje printen</button></span></span>
+          </div>
+        </div>
+      )}
+      {abo === false && <label className="veld">Opmerking voor de behandelaar (optioneel)<textarea rows={2} value={opm} onChange={(e) => setOpm(e.target.value)} placeholder="bv. wil er eerst over nadenken, belt volgende week" /></label>}
+      <p className="klein">Na afronden krijgt de behandelaar een melding in het trainingsportaal.</p>
+      <button className="knop vol" disabled={abo === null || bezig} onClick={afronden}>{bezig ? "Bezig…" : "Intake afronden"}</button>
+    </section>
   );
 }
 
@@ -2360,8 +2672,8 @@ function StartKeuze({ kies, uit }) {
         <div className="startkeuze">
           <button className="kaart startknop" onClick={() => kies("test")}>
             <span className="startico">📋</span>
-            <b>Test invoeren</b>
-            <span className="klein">De drie meetwaarden per toestel van de DKN-test invoeren. Ook voor testers die niet de behandelaar zijn.</span>
+            <b>Intake en test</b>
+            <span className="klein">Stappenplan voor de intake: patiënt aanmaken, testen, trainingsronde(s) en afronden. Ook voor een hertest.</span>
           </button>
           <button className="kaart startknop" onClick={() => kies("portaal")}>
             <span className="startico">🏋️</span>
@@ -2454,6 +2766,7 @@ function FreqWeken({ freq, weken, zetFreq, zetWeken }) {
   );
 }
 const resize = (arr, n) => Array.from({ length: n }, (_, i) => arr[i] || []);
+const schemaLeeg = (p) => !(p.trainingen || []).some((t) => (t || []).length);
 
 function NieuwePatient({ eigenaar, codes, nummers, annuleer, bewaar, toonUitleg }) {
   const [patnr, setPatnr] = useState(""); const [naam, setNaam] = useState(""); const [fase, setFase] = useState("Basis"); const [bezig, setBezig] = useState(false);
@@ -2483,7 +2796,7 @@ function NieuwePatient({ eigenaar, codes, nummers, annuleer, bewaar, toonUitleg 
       </div>
       {dubbel && <div className="melding fout">Er bestaat al een patiënt met dit patiëntnummer.</div>}
       <p className="klein" style={{ margin: "-4px 0 12px" }}>Twijfel je over de startfase? <button className="link" onClick={toonUitleg}>Bekijk de uitleg over de fases</button> · Deze fase: {freq * (Number(weken) || 0)} trainingen.</p>
-      <p className="notitie" style={{ margin: "0 0 12px" }}>Testwaarden voer je in via <b>Test invoeren</b>. Daar vul je per toestel de drie meetwaarden in.</p>
+      <p className="notitie" style={{ margin: "0 0 12px" }}>Nieuwe patiënten maak je bij voorkeur aan via <b>Intake en test</b>: daar test je, doe je de trainingsronde en worden de startgewichten bepaald.</p>
       <b style={{ display: "block", margin: "16px 0 4px" }}>Toestellen per training</b>
       <p className="klein" style={{ margin: "0 0 8px" }}>Vink per training aan welke toestellen deze patiënt doet. Dit kun je later altijd aanpassen.</p>
       <TrainingKiezer trainingen={trainingen} zet={setTrainingen} />
@@ -2504,7 +2817,7 @@ function Inloggegevens({ p, bewaarPin }) {
   };
   const print = () => {
     const w = window.open("", "_blank", "width=420,height=320"); if (!w) return;
-    w.document.write(`<html><head><title>SmartGym-kaartje</title><style>body{font-family:Poppins,Arial,sans-serif;padding:20px}.k{border:2px solid #82176D;border-radius:14px;padding:18px;width:320px}h1{color:#82176D;font-size:18px;margin:0 0 8px}b{font-size:22px;letter-spacing:3px}</style></head><body><div class="k"><h1>Fyzio Totaal · SmartGym</h1><p>Hoi ${voornaam(p.name)}, hiermee log je in:</p><p>Code: <b>${p.code}</b></p><p>Pincode: <b>${pin}</b></p><p style="font-size:12px">${location.origin + location.pathname}</p></div><script>print()<\/script></body></html>`);
+    w.document.write(`<html><head><title>DKN-app kaartje</title><style>body{font-family:Poppins,Arial,sans-serif;padding:20px}.k{border:2px solid #82176D;border-radius:14px;padding:18px;width:320px}h1{color:#82176D;font-size:18px;margin:0 0 8px}b{font-size:22px;letter-spacing:3px}</style></head><body><div class="k"><h1>Fyzio Totaal · DKN-app</h1><p>Hoi ${voornaam(p.name)}, hiermee log je in:</p><p>Code: <b>${p.code}</b></p><p>Pincode: <b>${pin}</b></p><p style="font-size:12px">${location.origin + location.pathname}</p></div><script>print()<\/script></body></html>`);
   };
   const [mailOpen, setMailOpen] = useState(false);
   const [mail, setMail] = useState("");
@@ -2665,7 +2978,7 @@ function Trainingsgewichten({ p, bewaar }) {
                     {(ex.handmatig || ex.instGewijzigd) && <button className="link" style={{ fontSize: 12.5 }} onClick={() => herstel(ex)}>↺ terug naar voorstel</button>}
                   </div>
                   <div className="instel">
-                    {ex.toestel === FLY && <label>Oefening<select value={(p.instelling?.[ex.machine]?.variant) || "reverse"} onChange={(e) => wisselVariant(ex, e.target.value)}><option value="reverse">Reverse fly</option><option value="pec">Pec fly</option></select></label>}
+                    {ex.toestel === FLY && <label>Oefening<select value={(p.instelling?.[ex.machine]?.variant) || "reverse"} onChange={(e) => wisselVariant(ex, e.target.value)}><option value="pec">Seated chest clamp</option><option value="reverse">Seated fly</option></select></label>}
                     <label>Sets<select value={ex.sets} onChange={(e) => zetInst(ex, { sets: Number(e.target.value) })}>{SETS_OPTIES.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
                     <label>Herh.<select value={ex.reps} onChange={(e) => zetInst(ex, { reps: Number(e.target.value) })}>{REPS_OPTIES.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
                     <label>Rust<select value={ex.rest} onChange={(e) => zetInst(ex, { rest: Number(e.target.value) })}>{[...new Set([...REST_OPTIES, ex.rest])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n} s</option>)}</select></label>
@@ -2689,6 +3002,7 @@ function Trainingsgewichten({ p, bewaar }) {
                     {ex.mode === "Elastic" && <label>Level<select className={ex.level ? "" : "mis"} value={ex.level ?? ""} onChange={(e) => zetInst(ex, { level: e.target.value === "" ? null : Number(e.target.value) })}><option value="">kies…</option>{LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}</select></label>}
                   </div>
                   {ex.mode === "Eccentric" && ex.kg && <div className="klein" style={{ marginTop: 4 }}>Concentrisch {nl(ex.conc)} kg, excentrisch {nl(ex.kg)} kg</div>}
+                  {ex.uitIntake && !ex.handmatig && <div className="klein" style={{ marginTop: 4 }}>Startgewicht uit de trainingsronde van de intake.</div>}
                   {ex.perKant && <div className="klein" style={{ marginTop: 4 }}>Eenzijdig getest (links {ex.kantL != null ? nl(ex.kantL) : "–"} kg, rechts {ex.kantR != null ? nl(ex.kantR) : "–"} kg). De patiënt traint per kant, het gewicht is gebaseerd op de zwakste kant.</div>}
                   {ex.toestel === FT && <EigenOefening key={ex.machine} p={p} m={ex.machine} bewaar={bewaar} />}
                 </td></tr>
@@ -2742,7 +3056,15 @@ function PatientDetail({ p, user, collegas, terug, bewaar, verwijder, codes }) {
           <div className="titel" style={{ margin: 0 }}>{p.name}{p.patnr ? <span className="klein" style={{ fontSize: 15, fontWeight: 500, marginLeft: 8 }}>patiëntnr. {p.patnr}</span> : null}</div>
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}><Fase f={p.phase} /><span className="klein">{p.freq}x per week · {p.weken} weken · {p.phaseDone ? `alle ${totaal(p)} trainingen gedaan` : `training ${p.session} van ${totaal(p)} is de volgende (week ${sessieInfo(p, p.session).week}: ${sessieInfo(p, p.session).week <= IJK_WEKEN ? "gewicht bepalen" : `automatische opbouw +${nl(p.opbouw ?? OPBOUW_STD)}%/week`})`}</span></div>
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <label className="veld" style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>Fase
+            <select value={p.phase} style={{ width: "auto", height: 36, padding: "4px 8px" }} onChange={(e) => {
+              const f = e.target.value;
+              if (f === p.phase || !confirm(`${p.name} van ${p.phase} naar ${f} zetten? Het schema begint dan opnieuw bij training 1 en de gewichten worden opnieuw berekend uit de testwaarden.`)) return;
+              bewaar({ ...p, phase: f, session: 1, phaseDone: false, corrections: {}, refOverride: {},
+                testHistory: [...(p.testHistory || []), { label: `Start ${f}`, date: new Date().toISOString(), tests: { ...(p.tests || {}) }, ruw: p.testRuw || {} }] });
+            }}>{PHASES.map((f) => <option key={f}>{f}</option>)}</select>
+          </label>
           <button className="knop sm" onClick={() => setHertest(!hertest)}>{p.phaseDone ? "Hertest invoeren" : "Testwaarden aanpassen"}</button>
           <button className="knop2 sm" onClick={verwijder}>Verwijderen</button>
         </div>
@@ -2764,10 +3086,11 @@ function PatientDetail({ p, user, collegas, terug, bewaar, verwijder, codes }) {
 
       <Behandelaar p={p} user={user} collegas={collegas} bewaar={bewaar} />
       <Inloggegevens p={p} bewaarPin={(pin) => store.zetPin(p, pin)} />
+      <IntakeOverzicht p={p} />
       <Trainingsgewichten p={p} bewaar={bewaar} />
 
       <div className="twee">
-        <section className="kaart"><h2>Testverloop</h2><TestBalken p={p} /></section>
+        <section className="kaart"><h2>Testverloop</h2><TestBalken p={p} /><NietGetest p={p} /></section>
         <section className="kaart">
           <h2>Automatische aanpassingen</h2>
           <p className="klein" style={{ marginTop: 0 }}>Wat er op basis van feedback of een ander gebruikt gewicht is veranderd, ten opzichte van het voorstel.</p>
@@ -2799,13 +3122,14 @@ function PatientDetail({ p, user, collegas, terug, bewaar, verwijder, codes }) {
 
 function Hertest({ p, annuleer, bewaar }) {
   const [ruw, setRuw] = useState(() => ({ ...(p.testRuw || {}) }));
+  const [niet, setNiet] = useState(() => ({ ...(p.nietGetest || {}) }));
   const tests = testsUitRuw(ruw);
   const [checks, setChecks] = useState({});
   const crit = CRITERIA[p.phase];
   const alles = crit.every((_, i) => checks[i]);
   const volgende = PHASES[Math.min(PHASES.indexOf(p.phase) + 1, 3)];
   const opslaan = (fase) => bewaar({
-    ...p, tests, phase: fase, session: 1, phaseDone: false, corrections: {}, refOverride: {}, instelling: {},
+    ...p, tests, nietGetest: niet, startRef: {}, phase: fase, session: 1, phaseDone: false, corrections: {}, refOverride: {}, instelling: {},
     testRuw: ruwSchoon(ruw),
     testHistory: [...(p.testHistory || []), { label: fase === p.phase ? `Herhaling ${fase}` : `Start ${fase}`, date: new Date().toISOString(), tests: { ...tests }, ruw: ruwSchoon(ruw) }],
   });
@@ -2813,7 +3137,7 @@ function Hertest({ p, annuleer, bewaar }) {
     <section className="kaart fade">
       <h2>{p.phaseDone ? "Hertest en doorstroom" : "Testwaarden aanpassen"}</h2>
       <p className="klein" style={{ marginTop: 0 }}>Drie meetwaarden per toestel; het gemiddelde wordt de testwaarde.</p>
-      <TestMetingen ruw={ruw} setRuw={setRuw} />
+      <TestMetingen ruw={ruw} setRuw={setRuw} niet={niet} setNiet={setNiet} />
       {p.phaseDone ? (
         <>
           <b style={{ display: "block", margin: "16px 0 8px" }}>Doorstroomcriteria {p.phase}</b>
@@ -2833,7 +3157,7 @@ function Hertest({ p, annuleer, bewaar }) {
         </>
       ) : (
         <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-          <button className="knop sm" onClick={() => bewaar({ ...p, tests, testRuw: ruwSchoon(ruw), refOverride: {} })}>Testwaarden opslaan</button>
+          <button className="knop sm" onClick={() => bewaar({ ...p, tests, testRuw: ruwSchoon(ruw), refOverride: {}, startRef: {}, nietGetest: niet })}>Testwaarden opslaan</button>
           <button className="knop2 sm" onClick={annuleer}>Annuleren</button>
         </div>
       )}
