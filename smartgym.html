@@ -1,11 +1,11 @@
-<!-- APP_VERSION: 2026-12-11.3 -->
+<!-- APP_VERSION: 2026-12-11.5 -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
 <script>
 /* Versiecheck: altijd de nieuwste versie laden (moet het eerste script blijven) */
 (function () {
-  var APP_VERSION = "2026-12-11.3";
+  var APP_VERSION = "2026-12-11.5";
   window.APP_VERSION = APP_VERSION;
   try {
     var al = new URLSearchParams(location.search).has("_v");
@@ -787,8 +787,10 @@ function intakeLijst(p) {
   const keys = [...new Set(Object.keys(t).map((k) => k.replace(/:[LR]$/, "")))].sort((a, b) => testVolgorde(a) - testVolgorde(b));
   return keys.map((k) => { const tw = testWaarde(t, k); if (!tw) return null; const pc = intakePct(p.phase, k, tw.perKant); return { k, naam: testLabel(k).replace(/^Functional trainer: /, "FT: "), pc, voorstel: round25(tw.v * pc), perKant: !!tw.perKant }; }).filter(Boolean);
 }
-const naGevoel = (kg, fb) => (fb === "licht" ? Math.max(kg + 2.5, round25(kg * (1 + STAP))) : fb === "zwaar" ? Math.max(2.5, Math.min(kg - 2.5, round25(kg * (1 - STAP)))) : kg);
-const NIET_REDENEN = ["Pijn of klachten", "Medische reden", "Niet nodig voor het doel", "Geen tijd", "Anders"];
+const naGevoel = (kg, fb, stap = STAP) => (fb === "licht" ? Math.max(kg + 2.5, round25(kg * (1 + stap))) : fb === "zwaar" ? Math.max(2.5, Math.min(kg - 2.5, round25(kg * (1 - stap)))) : kg);
+// draait het gevoel om (eerst te licht, daarna te zwaar of andersom), dan de helft: zo kom je in het midden uit
+const stapBij = (vorig, nu) => ((vorig === "licht" && nu === "zwaar") || (vorig === "zwaar" && nu === "licht") ? STAP / 2 : STAP);
+const NIET_REDENEN = ["Pijn of klachten", "Medische reden", "Niet nodig voor het doel", "Toestel is bezet", "Geen tijd", "Anders"];
 const machineLabel = (m) => m.replace(/ ([AB]|\d+)$/, "");
 const kg = (w) => String(w).replace(".", ",");
 
@@ -2520,7 +2522,8 @@ function IntakeRondes({ p, bewaar, verder }) {
   const basis = useMemo(() => intakeLijst(p), [p.id]);
   const rondes = (p.intake && p.intake.rondes) || [];
   // voorstel voor de nieuwe ronde: vorige ronde (gebruikt gewicht, bijgesteld op gevoel) of de test
-  const voorstelVoor = (k, eerder) => { const v = eerder.at(-1); const x = v && v.kg[k] != null ? v : null; const b = basis.find((y) => y.k === k); return x ? naGevoel(x.kg[k], x.fb[k]) : b.voorstel; };
+  const voorstelVoor = (k, eerder) => { const v = eerder.at(-1), w = eerder.at(-2); const x = v && v.kg[k] != null ? v : null; const b = basis.find((y) => y.k === k); return x ? naGevoel(x.kg[k], x.fb[k], stapBij(w && w.fb[k], x.fb[k])) : b.voorstel; };
+  const vorigFb = (k) => { const w = rondes[nr - 2]; return w ? w.fb[k] : null; };
   const [nr, setNr] = useState(rondes.length + 1);
   const [kgs, setKgs] = useState(() => Object.fromEntries(basis.map((b) => [b.k, voorstelVoor(b.k, rondes)])));
   const [fb, setFb] = useState({});
@@ -2532,9 +2535,10 @@ function IntakeRondes({ p, bewaar, verder }) {
     const alle = [...rondes.slice(0, nr - 1), ronde];
     // startgewicht = gebruikt gewicht van de laatste ronde, bijgesteld op gevoel
     const startRef = { ...(p.startRef || {}) };
-    basis.forEach((b) => { if (ronde.kg[b.k] > 0) startRef[b.k] = naGevoel(ronde.kg[b.k], ronde.fb[b.k]) / b.pc; });
+    const na = (k) => naGevoel(ronde.kg[k], ronde.fb[k], stapBij(vorigFb(k), ronde.fb[k]));
+    basis.forEach((b) => { if (ronde.kg[b.k] > 0) startRef[b.k] = na(b.k) / b.pc; });
     await bewaar({ ...p, startRef, intake: { ...(p.intake || {}), rondes: alle } });
-    if (nogEen) { const nieuw = Object.fromEntries(basis.map((b) => [b.k, naGevoel(ronde.kg[b.k], ronde.fb[b.k])])); setKgs(nieuw); setFb({}); setNr(nr + 1); window.scrollTo(0, 0); }
+    if (nogEen) { const nieuw = Object.fromEntries(basis.map((b) => [b.k, na(b.k)])); setKgs(nieuw); setFb({}); setNr(nr + 1); window.scrollTo(0, 0); }
     else verder();
   };
   if (!basis.length) return (
@@ -2546,7 +2550,8 @@ function IntakeRondes({ p, bewaar, verder }) {
       <p className="klein" style={{ marginTop: 0 }}>Per toestel 1 set van 10 herhalingen op het voorgestelde gewicht (fase {p.phase}). Heb je het gewicht aangepast? Vul in wat de patiënt gebruikt heeft. Geef daarna aan hoe het voelde.</p>
       <div className="ronde-lijst">
         {basis.map((b) => {
-          const v = kgs[b.k], start = v > 0 ? naGevoel(v, fb[b.k]) : null, aangepast = v !== voorstel[b.k];
+          const stap = stapBij(vorigFb(b.k), fb[b.k]);
+          const v = kgs[b.k], start = v > 0 ? naGevoel(v, fb[b.k], stap) : null, aangepast = v !== voorstel[b.k];
           return (
             <div key={b.k} className={`ronde-rij ${fb[b.k] ? "klaar" : ""}`}>
               <div className="ronde-naam"><b>{b.naam}</b>{b.perKant && <span className="klein"> · per kant</span>}<div className="klein">voorstel {nl(voorstel[b.k])} kg</div></div>
@@ -2557,7 +2562,7 @@ function IntakeRondes({ p, bewaar, verder }) {
                 {aangepast && <span className="tag" style={{ marginTop: 4 }}>aangepast</span>}
               </label>
               <div className="fb ronde-fb">{[["licht", "Te licht"], ["goed", "Goed"], ["zwaar", "Te zwaar"]].map(([x, l]) => <button key={x} className={`${x} ${fb[b.k] === x ? "aan" : ""}`} onClick={() => setFb({ ...fb, [b.k]: fb[b.k] === x ? undefined : x })}>{l}</button>)}</div>
-              <div className="ronde-start klein">{fb[b.k] && start ? <>Startgewicht: <b>{nl(start)} kg</b>{fb[b.k] !== "goed" && <> ({fb[b.k] === "licht" ? "+" : "−"}10%)</>}</> : ""}</div>
+              <div className="ronde-start klein">{fb[b.k] && start ? <>Startgewicht: <b>{nl(start)} kg</b>{fb[b.k] !== "goed" && <> ({fb[b.k] === "licht" ? "+" : "−"}{Math.round(stap * 100)}%)</>}</> : ""}</div>
             </div>
           );
         })}
