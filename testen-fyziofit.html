@@ -1,4 +1,4 @@
-<!-- APP_VERSION: 2026-12-04.1 -->
+<!-- APP_VERSION: 2026-12-14.1 -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -10,7 +10,7 @@
   -->
   <script>
     (function () {
-      var APP_VERSION = "2026-12-04.1";
+      var APP_VERSION = "2026-12-14.1";
       window.APP_VERSION = APP_VERSION;
       var alGeherladen = new URLSearchParams(location.search).has("_v");
       fetch(location.pathname, { cache: "no-store" })
@@ -1141,7 +1141,7 @@ Maximaal 650 woorden. Schrijf in het Nederlands. Zorg dat elke sectie volledig i
   try{
     const apiKey = await zorgVoorApiKey();
     const response=await Promise.race([
-      fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:3000,messages:[{role:'user',content:prompt}]})}),
+      fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:3000,messages:[{role:'user',content:prompt}]})}),
       new Promise((_,reject)=>setTimeout(()=>reject(new Error('timeout - het duurde langer dan 3 minuten')),180000))
     ]);
     const json=await response.json();
