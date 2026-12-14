@@ -1,4 +1,4 @@
-<!-- APP_VERSION: 2026-12-14.1 -->
+<!-- APP_VERSION: 2026-12-14.3 -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -10,7 +10,7 @@
   -->
   <script>
     (function () {
-      var APP_VERSION = "2026-12-14.1";
+      var APP_VERSION = "2026-12-14.3";
       window.APP_VERSION = APP_VERSION;
       var alGeherladen = new URLSearchParams(location.search).has("_v");
       fetch(location.pathname, { cache: "no-store" })
@@ -508,6 +508,7 @@
     <div class="actie-balk">
       <button class="btn btn-secondary" onclick="slaOp(false)">Opslaan</button>
       <button class="btn btn-oranje" onclick="genereerRapport()" id="btn-rapport">Rapport genereren</button>
+      <button class="btn btn-secondary" onclick="openVerwijderDialoog()" id="btn-wis" style="color:#c0392b;border-color:#f0c0bb">Verwijderen</button>
     </div>
 
     <div id="rapport-preview">
@@ -640,6 +641,113 @@ async function slaOp(stil=false){
     await supaFetch(TABEL,'POST',{id:huidigPNR,data:verzamelData(),updated_at:new Date().toISOString()});
     if(!stil){document.getElementById('opgeslagen-badge').classList.add('zichtbaar');setTimeout(()=>document.getElementById('opgeslagen-badge').classList.remove('zichtbaar'),2500);}
   }catch(e){if(!stil)toonMelding('melding-opslaan','Opslaan mislukt: '+e.message,'fout');}
+}
+
+// Verwijderen uit Supabase; controleert of er echt iets is verwijderd (RLS geeft anders stil 0 rijen)
+async function supaDelete(path){
+  const res=await fetch(SUPABASE_URL+'/rest/v1/'+path,{method:'DELETE',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Prefer':'return=representation'}});
+  if(!res.ok)throw new Error(await res.text());
+  const rows=await res.json();
+  return Array.isArray(rows)?rows.length:0;
+}
+
+function leegFormulier(){
+  document.querySelectorAll('#app input:not([type=radio]):not([type=file]):not([type=checkbox])').forEach(i=>i.value='');
+  document.querySelectorAll('#app textarea').forEach(t=>t.value='');
+  document.querySelectorAll('#app input[type=radio]').forEach(r=>r.checked=false);
+  document.querySelectorAll('#app select').forEach(s=>{s.selectedIndex=0;});
+  document.querySelectorAll('.score-badge').forEach(b=>{b.className='score-badge';b.textContent='';});
+  document.getElementById('rapport-preview').style.display='none';
+  rapportTekst='';
+  ['updateConditieVariant','updateNormBuik','updateNormSP','updateBieringNorm','updateRomanNorm','updatePlankNorm','updateNormRoei','updateNormStep','updateNormSitReach','berekenVO2max','updateProgress'].forEach(function(n){
+    if(typeof window[n]==='function'){try{window[n]();}catch(e){}}
+  });
+}
+
+function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+
+async function openVerwijderDialoog(){
+  if(!huidigPNR)return;
+  const overlay=document.getElementById('verwijder-overlay');
+  const lijst=document.getElementById('verwijder-lijst');
+  document.getElementById('verwijder-fout').style.display='none';
+  lijst.innerHTML='<p style="font-size:.85rem;color:var(--tekst-zacht)">Laden...</p>';
+  overlay.style.display='flex';
+  let bestaand=[];
+  try{bestaand=await supaFetch(TABEL+'?id=eq.'+encodeURIComponent(huidigPNR)+'&select=data','GET')||[];}catch(e){}
+  const historie=await laadHistorie(huidigPNR);
+  const rij='display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;margin-bottom:8px;cursor:pointer';
+  let html='';
+  const huidigDatum=bestaand[0]&&bestaand[0].data&&bestaand[0].data.datum;
+  html+='<label style="'+rij+'"><input type="checkbox" id="vw-huidig" style="margin-top:3px;width:16px;height:16px;accent-color:#c0392b"><span style="font-size:.85rem"><strong>Huidige invoer</strong>'+(huidigDatum?' (testdatum '+escHtml(huidigDatum)+')':'')+'<br><span style="color:var(--tekst-zacht);font-size:.78rem">Wist de opgeslagen gegevens van patientnummer '+escHtml(huidigPNR)+' en maakt het formulier leeg, zodat je opnieuw kunt invoeren.</span></span></label>';
+  if(historie.length>0){
+    html+='<div style="font-size:.75rem;font-weight:700;color:var(--tekst-zacht);text-transform:uppercase;letter-spacing:.8px;margin:14px 0 8px">Eerdere testmomenten</div>';
+    historie.forEach(function(r){
+      const snip=(r.rapport_tekst||'').replace(/\s+/g,' ').slice(0,60);
+      html+='<label style="'+rij+'"><input type="checkbox" class="vw-historie" data-id="'+escHtml(r.id)+'" style="margin-top:3px;width:16px;height:16px;accent-color:#c0392b"><span style="font-size:.85rem"><strong>Testmoment '+escHtml(r.datum||'onbekende datum')+'</strong><br><span style="color:var(--tekst-zacht);font-size:.78rem">'+escHtml(snip)+(snip.length>=60?'...':'')+'</span></span></label>';
+    });
+  }else{
+    html+='<p style="font-size:.8rem;color:var(--tekst-zacht);margin-top:10px">Er zijn geen eerdere testmomenten opgeslagen voor dit patientnummer.</p>';
+  }
+  lijst.innerHTML=html;
+}
+
+function sluitVerwijderDialoog(){
+  document.getElementById('verwijder-overlay').style.display='none';
+}
+
+async function voerVerwijderenUit(){
+  const fout=document.getElementById('verwijder-fout');
+  fout.style.display='none';
+  const huidigGekozen=!!(document.getElementById('vw-huidig')&&document.getElementById('vw-huidig').checked);
+  const ids=Array.prototype.map.call(document.querySelectorAll('.vw-historie:checked'),function(cb){return cb.dataset.id;});
+  if(!huidigGekozen&&ids.length===0){
+    fout.textContent='Vink eerst aan wat je wilt verwijderen.';fout.style.display='block';return;
+  }
+  const regels=[];
+  if(huidigGekozen)regels.push('- de huidige invoer van patientnummer '+huidigPNR+' ('+huidigNaam+')');
+  if(ids.length>0)regels.push('- '+ids.length+(ids.length===1?' eerder testmoment':' eerdere testmomenten')+' (inclusief rapport)');
+  if(!confirm('Je gaat verwijderen:\n'+regels.join('\n')+'\n\nDit kan niet ongedaan worden gemaakt. Doorgaan?'))return;
+
+  const okBtn=document.getElementById('btn-verwijder-ok');
+  okBtn.disabled=true;okBtn.textContent='Bezig...';
+  const fouten=[];let huidigGewist=false;
+  const geenRechten=function(t){return 'Supabase staat verwijderen niet toe (controleer de rechten/RLS van tabel '+t+').';};
+  if(huidigGekozen){
+    try{
+      const bestaand=await supaFetch(TABEL+'?id=eq.'+encodeURIComponent(huidigPNR)+'&select=id','GET');
+      if(bestaand&&bestaand.length>0){
+        const n=await supaDelete(TABEL+'?id=eq.'+encodeURIComponent(huidigPNR));
+        if(n===0)throw new Error(geenRechten(TABEL));
+      }
+      huidigGewist=true;
+    }catch(e){fouten.push('Huidige invoer: '+e.message);}
+  }
+  for(const id of ids){
+    try{
+      const n=await supaDelete(GESCHIEDENIS_TABEL+'?id=eq.'+encodeURIComponent(id));
+      if(n===0)throw new Error(geenRechten(GESCHIEDENIS_TABEL));
+    }catch(e){fouten.push('Testmoment: '+e.message);}
+  }
+  okBtn.disabled=false;okBtn.textContent='Verwijder geselecteerde';
+
+  if(ids.length>0){
+    const na=await laadHistorie(huidigPNR);
+    toonHistorieLijst(na);
+    // Voorkom dat tekst van een verwijderd testmoment toch in de vergelijking blijft
+    if(na.length===0&&!document.getElementById('upload-zone').classList.contains('geladen'))vorigVerslagTekst='';
+  }
+  if(huidigGewist){
+    leegFormulier();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  if(fouten.length>0){
+    fout.textContent=fouten.join(' | ');fout.style.display='block';
+    openVerwijderDialoog();
+    return;
+  }
+  sluitVerwijderDialoog();
+  toonMelding('melding-top','Verwijderd. '+(huidigGewist?'Je kunt nu opnieuw beginnen met invoeren.':''),'succes');
 }
 
 async function laadHistorie(pnr){
@@ -1394,5 +1502,17 @@ function mailRapport(){
   window.open(gmailLink,'_blank');
 }
 </script>
+<div id="verwijder-overlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:1000;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;border-radius:12px;max-width:480px;width:100%;max-height:85vh;overflow:auto;padding:22px;box-shadow:0 8px 32px rgba(0,0,0,.25)">
+    <h3 style="font-size:1.05rem;color:var(--groen);margin-bottom:6px">Wat wil je verwijderen?</h3>
+    <p style="font-size:.8rem;color:var(--tekst-zacht);margin-bottom:14px">Vink aan wat weg moet. Verwijderen kan niet ongedaan worden gemaakt.</p>
+    <div id="verwijder-lijst"></div>
+    <div id="verwijder-fout" class="melding fout" style="display:none;margin-top:10px;margin-bottom:0"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end;flex-wrap:wrap">
+      <button class="btn btn-secondary" onclick="sluitVerwijderDialoog()">Annuleren</button>
+      <button class="btn" id="btn-verwijder-ok" onclick="voerVerwijderenUit()" style="background:#c0392b;color:#fff">Verwijder geselecteerde</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
